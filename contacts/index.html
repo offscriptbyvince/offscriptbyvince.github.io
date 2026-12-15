@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Contacts">
+<meta name="theme-color" content="#fff8f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2a201c" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADyUlEQVR4Xu3dQW4TQRhEYQexDbeFJUJsc9ucgEVLLaudwfPbnp6q6vetIUzG5dcTIczb+68/F+Ar37gt2MI4wDhQRzlAOVBHOUA5UEc5QDlQRzlAOVBHOUA5UEc5QDlQRzlAOVBHOUA5UEc5QDlQRzlAOVBHOUA5UEc5QDlQRzlAOVBHOUA5UEc5QDlQRzlAOVBHOUA5UEc5sOn7yvfm8+/Pu9/+j98fd39NquXGsWcQ165//WpDWWgc1Vncal9hnYnkj+P5TQz6F4xfSfgD6cuXsXXiRIotx6Gz6LIPmsxyzFnGMJE8aeWYPIvshESV46xlpCYkZxynL6MRuYyXCBmH1EsidTHPSBiH4IsheEkPsB+H7Msge2H72Y8Dx/Eeh/i7U/zy7jIeh8Wtt7jILcbjwNFcx2H0jjS61IHlOOxut90FN5bjwByMA0EPpKaJdrxsyoGUcji+/zq7i6ccSCkHZqIciCiH3Zl9y+tboByIKAcmoxygHKijHKAcqKMcoByooxygHKijHIgoR8BncHl9C5QDEeXAZJQDKeXwOrMHdhdPOZBSDt9Pl7bLBv8cEv/DsYKgY8XxZHE8U4yPFaPbbXSpA44VZB0rjcU70uIit3iXQ/zWi1/eXd7jwKHsxyH77pS9sP3sx6H58BGwDOMfZQdSL4bUxTwjoRxSP7zELCOnHCL7SFrG5RL3f7y1l2f+x2CEzaLJOVauTX6pJv9x06T975DdnISkziK5HMNEDpK9jMBnjlv9JXzVg0j8JrrYY2VrJc9MZJ1ZNAuNY/hxd/9KVtvEiuXYv4bB8BvX2Up+OR7exJb+BeNXEjuOl2/iVvxKAscxYRZfnjt5IYkax/xZXGt/etJEQsZx7ixSJ5Lwdys6y+gEL+kB3uVQfg0CThnjcigvIyMhruOwWEZjdKkDy3HY3W67C7b8uxXTu9z74fWDrlM5fJdh+ghiM46AZdg9gniMI2YZXvvwGAdOYTCOsGwYxUN9HJHLcNmH9DiCl2GxD91xxC9Dfx+648DpRMexSDbE4yE6DihQHMdS2VCOh9w4FlyG7D7kxgEdWuNYNhua8dAaB6QwDmwSGsfiZ4rgySI0DqhRGQfZ6HRuhco4IIhxwOGBFGokyqFzyooQuSES44AmxgGeOVBHOSBcDpGHLzUKt4VyQLgckEU5QDlQRzlAOVB3/ueQen1M1lI4VsCxgjrKAcqBOsoByoE6ygHKgTrKAcqBOsoByoE6ygHKgTrKAcqBOsoByoE6ygHKgTrKAcqBOsoByoE6ygHKgTrKgU3/AAlI94gY7/4FAAAAAElFTkSuQmCC">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEE0lEQVR4Xu3dQW4TQRhE4YDYwm1hiRBbbssJEBppZI1j2XJN3FX1v28dOz3Tb7rbiuR8+vrj1xvwrM/PvhD4j4AgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoLki/TqOn9/f797Td9+/rn7M3MQ0EPRXLqMjJjmBvTIYnPX/iZjS5oY0CnpHGzvOTCjWQF9RDrXu9uojKYE9NHpjM1oxMf4V9azW/JLX68/oIUTufBXv0zzFuYwf/WH69oVyKGeCdtZZ0BW9WwMh3SKwoBsp8p2YIq2gMwnyXx4T2gLCC9WFVDE8x0xyMf1BBQ0MUFDvaskoLgpiRvwLSUBYZWGgEKf5tBhHzQEhIXiA4p+jqMHv4kPCGtlB1TwBKdfQnZAWI6AIAkOKH3x30VfSHBAcEBAkBAQJKkBRZ8bruVeTmpAMEFAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECSpAZV9kWXu5aQGBBMEBAkBQRIcUO654SD6QoIDggMCgiQ7oOjFf5N+CdkBYbn4gKKf4OjBb+IDwloNAYU+x6HDPmgICAuVBBT3NMcN+JaSgLI+D9fU03aIjpiYiEE+rmcFwhJtAZk/3+bDe0JbQM6Hob562s5AO8OpMhzSKQpXoI3VhFkN5lzN/7V5m7a1391UnM6mdgVy2M7q6xkR0KrtbEI9b2/VW9ilV25nQ9LZNJ+Brn10RqPSmRjQ5Qe0cw/XA9OZG9Dhc75S0thudrO2sHftETxeEt0Q0H+PF3NweOHkniauQE93c8v+hgNLGhTQ6d1cG1hSf0Av6GZySc0BLUnn3dNS8dZW+7cwh3p2VoM5V+EK5Dlb26j6lqKqgDzTudSXUc8W5l9P5Y5WElBQPZu4Ad8Sv4XlzkTHdpa9AuXWU7OdBQdUUE/BdpYaUE096Q1FBlRWT3RDeQFV1pPbUFhAxfWENpQUUH09iQ0lBQRDMQENWX7iFqGMgEbVk9VQQEAD6wlqKCAgOHMPaOzyk7IIuQcEc9YBDV9+IhYh64Dgzzcglp+d863wDQgRTANyfuaWsL0hpgEhhWNAtk/bWp63xTEgBCEgSOwC8lyoTRjeHLuAkIWAIPEKyHCJduN2i7wCQhwCgoSAICEgSIwCcjse2rK6UUYBIREBQUJAkBAQJAQECQFBQkCQGH1PdN//kZiAFQgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICBICgoSAICEgSAgIEgKChIAgISBICAgSAoKEgCAhIEgICJJ/38kIV5thwV8AAAAASUVORK5CYII=">
+<title>Contacts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff8f5,#2a201c);--ink:light-dark(#1a1817,#f6ece8);--mute:light-dark(#6b5f5a,#b8a8a1);--line:light-dark(#f0cfc6,#3d302a);--teal:light-dark(#0d7680,#3fb3bd);--blue:light-dark(#2f4fc4,#7d97ff);--claret:light-dark(#990f3d,#ff6b8f);--amber:light-dark(#a86200,#f0b04a)}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Libre Franklin",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;height:100vh;height:100dvh;background:var(--card);border-inline:1px solid var(--line);display:flex;flex-direction:column}
+header{flex:none;background:var(--card);padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:800}
+.sub2{font-size:13px;color:var(--mute);margin:2px 0 0}
+.add{width:44px;height:44px;border:0;background:var(--ink);color:var(--card);font-size:26px;line-height:1;flex:none}
+.search{width:100%;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);font-size:16px;margin-top:10px}
+.scrollv{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+nav.tabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{min-height:58px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute)}
+nav.tabs svg{width:22px;height:22px}
+nav.tabs button[aria-current=true]{color:var(--ink)}nav.tabs button[aria-current=true] svg{stroke:var(--teal)}
+h2{font-size:13px;font-weight:700;margin:0;padding:14px 16px 6px;color:var(--mute)}
+.letter{position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 16px;font-weight:800;font-size:14px}
+.sw{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.sw .bg{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-weight:700;color:#fff;background:var(--teal)}
+.sw .bg.text{background:var(--blue)}
+.fg{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:0;background:var(--card);text-align:left;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.fg.anim{transition:transform .22s ease}
+.av{width:44px;height:44px;flex:none;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;background:var(--c,#6b5f5a);background-size:cover;background-position:center}
+.fg .t{font-weight:600;display:block}
+.fg .m{font-size:13px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow{flex:1}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.warm{background:var(--teal)}.cool{background:var(--amber)}.cold{background:var(--claret)}.none{background:var(--line)}
+.over{color:var(--claret);font-weight:600}
+.favs{display:flex;gap:14px;overflow-x:auto;padding:4px 16px 12px}
+.fav{flex:none;width:64px;border:0;background:none;text-align:center;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fav .av{width:56px;height:56px;margin:0 auto 4px;font-size:18px}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);margin:12px 16px 4px;border:1px solid var(--line)}
+.sum div{background:var(--card);padding:10px 8px}.sum b{display:block;font-size:24px;font-weight:800;line-height:1}.sum span{font-size:12px;color:var(--mute)}
+.bar{height:4px;background:var(--line);margin-top:5px}.bar i{display:block;height:100%}
+.cards{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 14px;scroll-snap-type:x mandatory}
+.rc{flex:none;width:80%;max-width:330px;scroll-snap-align:start;background:var(--bg);border:1px solid var(--line);padding:14px}
+.rc .hd{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.rc p{margin:0 0 10px;font-size:15px}
+.why{font-size:13px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border:0;background:var(--teal);color:#fff;font-weight:700}
+.btn.blue{background:var(--blue)}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn.wide{width:100%}
+.sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.open{display:flex}
+.box{background:var(--card);width:min(560px,100%);max-height:90dvh;overflow:auto;padding:20px 18px calc(env(safe-area-inset-bottom) + 26px);border-top:4px solid var(--teal)}
+.ph{display:flex;gap:14px;align-items:center}.ph .av{width:64px;height:64px;font-size:22px}.ph h3{margin:0;font-size:24px;line-height:1.1}
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
+.qa button,.qa a{min-height:58px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:inherit}
+.qa svg{width:20px;height:20px}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 12px;font-size:15px;margin:0 0 14px}.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+textarea,.in{width:100%;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px}
+textarea{min-height:80px;resize:vertical}.in{min-height:46px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:38px;padding:0 12px;border:1px solid var(--ink);background:none;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--ink)}
+.seg button{min-height:42px;border:0;background:none;font-weight:600;font-size:14px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.draft{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);padding:12px;margin-bottom:8px;font-size:15px}.draft small{display:block;color:var(--mute);font-size:12px;margin-bottom:2px}
+.set{padding:4px 16px 24px}.set h3{font-size:15px;margin:20px 0 8px}.set p{font-size:14px;color:var(--mute);margin:8px 0 0}
+.set ol{font-size:14px;padding-left:20px;margin:8px 0}.set code{font-size:13px;overflow-wrap:anywhere;background:var(--bg);padding:1px 4px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;max-width:90vw}
+.toast.show{opacity:1}
+.empty{padding:20px 16px;color:var(--mute)}
+.banner{margin:12px 16px;padding:14px;border:1px solid var(--line);background:var(--bg)}
+.banner b{display:block;margin-bottom:4px}
+.sync{font-size:12px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.fg.anim,.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header>
+  <div class="top"><div class="grow"><h1 id="ttl">Focus</h1><p class="sub2" id="sub"></p></div><button class="add" id="addBtn" aria-label="Add contact">+</button></div>
+  <input class="search" id="q" type="search" placeholder="Search name, notes, circle" aria-label="Search contacts" autocomplete="off">
+ </header>
+ <div class="scrollv" id="sv"><main id="list" aria-live="polite"></main></div>
+ <nav class="tabs" aria-label="Sections">
+  <button data-tab="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Focus</button>
+  <button data-tab="a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>All</button>
+  <button data-tab="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="5"/><circle cx="16" cy="15" r="5"/></svg>Circles</button>
+  <button data-tab="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Settings</button>
+ </nav>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Contact"><div class="box" id="box"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+/* ---------- config & storage ---------- */
+const SCOPE='https://www.googleapis.com/auth/contacts';
+const API='https://people.googleapis.com/v1/';
+const FIELDS='names,phoneNumbers,emailAddresses,birthdays,biographies,memberships,clientData,photos';
+const CIRCLES=['Family','Church','Work','Friends'];
+const CCOL={Family:'#990f3d',Church:'#6a3fb0',Work:'#0d7680',Friends:'#a86200'};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const REDIRECT=location.origin+location.pathname;
+let cid=ls.get('cid','__CLIENT_ID__'.startsWith('__')?'':'__CLIENT_ID__');
+let tok=ls.get('tok',null); // {t, exp}
+let P=ls.get('cache',[]), groups=ls.get('groups',{}), synced=ls.get('synced',0);
+let tab=ls.get('tab','c'), mode=ls.get('mode','system'), swap=ls.get('swap',false), q='', busy=false;
+
+/* ---------- theme ---------- */
+const mq=matchMedia('(prefers-color-scheme: dark)');
+const applyMode=()=>{document.documentElement.dataset.mode=mode==='system'?(mq.matches?'dark':'light'):mode};
+mq.addEventListener?.('change',applyMode);applyMode();
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const daysSince=s=>s?Math.round((today()-new Date(s+'T00:00'))/864e5):null;
+const ago=n=>n==null?'not logged yet':n<=0?'today':n===1?'yesterday':n<30?n+' days ago':n<365?Math.round(n/30)+' mo ago':Math.round(n/365)+' yr ago';
+const fmt=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2000)};
+const digits=s=>String(s||'').replace(/[^\d+]/g,'');
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const first=p=>(p.n||'').split(' ')[0]||'there';
+const ini=p=>(p.n||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const ratio=p=>{const d=daysSince(p.last);return d==null?null:d/(p.every||30)};
+const heat=p=>{const r=ratio(p);return r==null?'none':r>=1?'cold':r>=.7?'cool':'warm'};
+const heatTxt=p=>({none:'Not tracked',cold:'Overdue',cool:'Cooling',warm:'Warm'})[heat(p)];
+const av=p=>p.photo?`<span class="av" style="background-image:url('${esc(p.photo)}')" aria-hidden="true"></span>`:`<span class="av" style="--c:${CCOL[p.c]||'#6b5f5a'}">${esc(ini(p))}</span>`;
+const byRn=rn=>P.find(p=>p.rn===rn);
+const match=p=>!q||(p.n+' '+p.notes+' '+(p.c||'')+' '+p.ph+' '+p.em).toLowerCase().includes(q);
+const bdDays=p=>{if(!p.bd)return null;const t=today();let d=new Date(t.getFullYear(),p.bd.m-1,p.bd.d);if(d<t)d.setFullYear(t.getFullYear()+1);return Math.round((d-t)/864e5)};
+
+/* ---------- auth (OAuth redirect, works in home-screen mode) ---------- */
+(function readHash(){if(!location.hash.includes('access_token'))return;const h=new URLSearchParams(location.hash.slice(1));
+ tok={t:h.get('access_token'),exp:Date.now()+(+h.get('expires_in')||3600)*1000-60000};ls.set('tok',tok);
+ history.replaceState(null,'',location.pathname);})();
+const hasTok=()=>tok&&tok.exp>Date.now();
+function signIn(){if(!cid){tab='s';render();toast('Add your Google client ID first');return}
+ const u=new URL('https://accounts.google.com/o/oauth2/v2/auth');
+ u.search=new URLSearchParams({client_id:cid,redirect_uri:REDIRECT,response_type:'token',scope:SCOPE,include_granted_scopes:'true',prompt:ls.get('consented',false)?'':'consent'});
+ ls.set('consented',true);location.href=u}
+async function api(path,opt={}){if(!hasTok()){signIn();throw new Error('auth')}
+ const r=await fetch(path.startsWith('http')?path:API+path,{...opt,headers:{Authorization:'Bearer '+tok.t,'Content-Type':'application/json'}});
+ if(r.status===401){tok=null;ls.set('tok',null);signIn();throw new Error('auth')}
+ if(!r.ok){const t=await r.text();throw new Error(t.slice(0,200))}
+ return r.status===204?{}:r.json()}
+
+/* ---------- data ---------- */
+function norm(x){const meta=(x.clientData||[]).find(c=>c.key==='lcrm');let m={};try{m=JSON.parse(meta?.value||'{}')}catch(e){}
+ const mem=(x.memberships||[]).map(g=>g.contactGroupMembership?.contactGroupResourceName).filter(Boolean);
+ const c=CIRCLES.find(n=>groups[n]&&mem.includes(groups[n]))||'';
+ const b=(x.birthdays||[]).find(b=>b.date?.month);const ph=(x.photos||[]).find(p=>!p.default);
+ const nm=x.names?.[0]?.displayName||x.emailAddresses?.[0]?.value||x.phoneNumbers?.[0]?.value||'(no name)';
+ return {rn:x.resourceName,etag:x.etag,n:nm,named:!!x.names?.[0],ph:x.phoneNumbers?.[0]?.value||'',em:x.emailAddresses?.[0]?.value||'',
+  c,fav:mem.includes('contactGroups/starred'),bd:b?{m:b.date.month,d:b.date.day}:null,notes:x.biographies?.[0]?.value||'',
+  every:m.every||30,last:m.last||null,hook:m.hook||'',log:m.log||[],photo:ph?.url||''}}
+async function sync(){if(!cid||!hasTok()||busy)return;busy=true;$('sub').textContent='Syncing…';
+ try{
+  const gr=await api('contactGroups?pageSize=200');const g={};(gr.contactGroups||[]).forEach(x=>{if(x.groupType==='USER_CONTACT_GROUP')g[x.name]=x.resourceName});
+  for(const n of CIRCLES)if(!g[n]){const r=await api('contactGroups',{method:'POST',body:JSON.stringify({contactGroup:{name:n}})});g[n]=r.resourceName}
+  groups=g;ls.set('groups',g);
+  let out=[],pt='';do{const r=await api(`people/me/connections?pageSize=1000&personFields=${FIELDS}&sortOrder=FIRST_NAME_ASCENDING${pt?'&pageToken='+pt:''}`);out=out.concat(r.connections||[]);pt=r.nextPageToken||''}while(pt);
+  P=out.map(norm);synced=Date.now();ls.set('cache',P);ls.set('synced',synced);
+ }catch(e){if(e.message!=='auth')toast('Sync failed: '+e.message.slice(0,60))}
+ busy=false;render()}
+const metaOf=p=>JSON.stringify({every:p.every,last:p.last,hook:p.hook,log:p.log.slice(0,15)});
+async function saveP(p,fields='biographies,clientData'){
+ const body={etag:p.etag,biographies:p.notes?[{value:p.notes,contentType:'TEXT_PLAIN'}]:[],clientData:[{key:'lcrm',value:metaOf(p)}]};
+ ls.set('cache',P);
+ try{const r=await api(`${p.rn}:updateContact?updatePersonFields=${fields}&personFields=${FIELDS}`,{method:'PATCH',body:JSON.stringify(body)});
+  Object.assign(p,norm(r));ls.set('cache',P);return true}catch(e){if(e.message!=='auth')toast('Could not save to Google — '+e.message.slice(0,50));return false}}
+async function setGroup(p,rn,add){try{await api(`${rn}/members:modify`,{method:'POST',body:JSON.stringify(add?{resourceNamesToAdd:[p.rn]}:{resourceNamesToRemove:[p.rn]})});return true}catch(e){if(e.message!=='auth')toast('Could not update group');return false}}
+
+/* ---------- drafts ---------- */
+function drafts(p){const f=first(p),out=[],bd=bdDays(p);
+ if(bd!=null&&bd<=7)out.push({w:'Birthday',t:bd===0?`Happy birthday ${f}! Hope today is amazing. 🎉`:`Happy early birthday ${f}! Hope you have a great one. 🎉`});
+ if(p.hook)out.push({w:'From your notes',t:`Hey ${f}, been thinking about you. How's ${p.hook} going?`});
+ out.push(p.c==='Work'?{w:'Business',t:`Hi ${f}, quick check-in from Vincent — anything new on your end this week?`}:{w:'Catch up',t:`Hey ${f}! It's been a minute. Free for a quick call this week?`});
+ out.push({w:'Short',t:`Hey ${f}, thinking of you. Hope all is well!`});
+ return out}
+
+/* ---------- views ---------- */
+const metaLast=p=>`${heat(p)==='cold'?'<span class="over">Reach out</span> · ':''}Last ${esc(ago(daysSince(p.last)))}`;
+const row=(p,meta)=>`<div class="sw"><div class="bg">${swap?'<span>💬 Text</span><span>Call 📞</span>':'<span>📞 Call</span><span>Text 💬</span>'}</div><button class="fg" data-rn="${esc(p.rn)}">${av(p)}<span class="grow"><span class="t">${esc(p.n)}</span><span class="m">${meta}</span></span><span class="dot ${heat(p)}" title="${heatTxt(p)}"></span></button></div>`;
+const setupBanner=()=>!cid?`<div class="banner"><b>Connect Google Contacts</b>One-time setup: add your Google client ID in Settings.<div class="row" style="margin-top:10px"><button class="btn sm" data-tab="s">Open Settings</button></div></div>`:!hasTok()?`<div class="banner"><b>Sign in to sync</b>${P.length?'Showing your saved copy. ':''}Sign in with Google to load and save contacts.<div class="row" style="margin-top:10px"><button class="btn sm" data-signin>Sign in with Google</button></div></div>`:'';
+const V={
+ c(){const ps=P.filter(match);const due=ps.filter(p=>(ratio(p)??0)>=.9).sort((a,b)=>ratio(b)-ratio(a));
+  const bds=ps.map(p=>[p,bdDays(p)]).filter(([,d])=>d!=null&&d<=30).sort((a,b)=>a[1]-b[1]);
+  const fav=ps.filter(p=>p.fav);const recent=ps.filter(p=>p.last).sort((a,b)=>b.last.localeCompare(a.last)).slice(0,25);
+  let h=setupBanner();
+  h+=`<h2>Reach out today · ${due.length}</h2>`+(due.length?`<div class="cards">${due.map(p=>`<div class="rc"><div class="hd">${av(p)}<div><b>${esc(p.n)}</b><div class="why">${esc(ago(daysSince(p.last)))} · every ${p.every}d</div></div></div><p>${esc(drafts(p)[0].t)}</p><div class="row"><button class="btn blue sm" data-text="${esc(p.rn)}">Text</button><button class="btn sm" data-call="${esc(p.rn)}">Call</button><button class="btn ghost sm" data-open="${esc(p.rn)}">Open</button></div></div>`).join('')}</div>`:`<p class="empty">${P.some(p=>p.last)?'All caught up. 🙌':'Nobody due yet. Calls and texts you log here start the tracking.'}</p>`);
+  if(bds.length)h+=`<h2>Birthdays soon</h2>`+bds.map(([p,d])=>row(p,`🎂 ${d===0?'Today':'In '+d+' day'+(d>1?'s':'')+' · '+fmt(new Date(Date.now()+d*864e5))}`)).join('');
+  if(fav.length)h+=`<h2>Favorites</h2>`+fav.map(p=>row(p,metaLast(p))).join('');
+  if(recent.length)h+=`<h2>Recently in touch</h2>`+recent.map(p=>row(p,metaLast(p))).join('');
+  return h},
+ a(){const ps=P.filter(match);const fv=ps.filter(p=>p.fav);
+  let h=setupBanner()+(fv.length&&!q?`<h2>Favorites</h2><div class="favs">${fv.map(p=>`<button class="fav" data-open="${esc(p.rn)}">${av(p)}${esc(first(p))}</button>`).join('')}</div>`:'');
+  let cur='';ps.slice().sort((a,b)=>a.n.localeCompare(b.n,undefined,{sensitivity:'base'})).forEach(p=>{const l=(p.n[0]||'#').toUpperCase().replace(/[^A-Z]/,'#');if(l!==cur){cur=l;h+=`<div class="letter">${l}</div>`}h+=row(p,esc([p.c,p.ph||p.em].filter(Boolean).join(' · ')))});
+  return h+(ps.length?'':`<p class="empty">${P.length?'No one matches.':'No contacts loaded yet.'}</p>`)},
+ b(){const ps=P.filter(match);const n={warm:0,cool:0,cold:0,none:0};ps.filter(p=>p.c).forEach(p=>n[heat(p)]++);
+  let h=setupBanner()+`<div class="sum"><div><b style="color:var(--teal)">${n.warm}</b><span>Warm</span></div><div><b style="color:var(--amber)">${n.cool}</b><span>Cooling</span></div><div><b style="color:var(--claret)">${n.cold}</b><span>Overdue</span></div><div><b>${n.none}</b><span>Untracked</span></div></div>`;
+  CIRCLES.forEach(c=>{const g=ps.filter(p=>p.c===c).sort((a,b)=>(ratio(b)??-1)-(ratio(a)??-1));
+   h+=`<h2>${c} · ${g.length}</h2>`+(g.length?g.map(p=>row(p,`Every ${p.every}d · last ${esc(ago(daysSince(p.last)))}<span class="bar"><i class="${heat(p)}" style="width:${Math.min(100,Math.round((ratio(p)??0)*100))}%"></i></span>`)).join(''):`<p class="empty">Open a contact and tap ${c} to add them.</p>`)});
+  return h},
+ s(){const seg=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-${k}="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join('')}</div>`;
+  return `<div class="set">
+  <h3>Google account</h3>${hasTok()?`<p>Signed in. ${P.length} contacts · last synced ${synced?new Date(synced).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'never'}.</p><div class="row" style="margin-top:10px"><button class="btn" data-sync>Sync now</button><button class="btn ghost" data-signout>Sign out</button></div>`:`<p>${cid?'Not signed in.':'Add your client ID below, then sign in.'}</p><div class="row" style="margin-top:10px"><button class="btn" data-signin ${cid?'':'disabled'}>Sign in with Google</button></div>`}
+  <h3>Appearance</h3>${seg('mode',[['system','System'],['light','Light'],['dark','Dark']],mode)}<p>System follows your phone's light or dark setting.</p>
+  <h3>Swipe actions</h3>${seg('swp',[['0','Right calls'],['1','Right texts']],swap?'1':'0')}<p>${swap?'Swipe right to text, left to call.':'Swipe right to call, left to text.'} Tap a contact to open it.</p>
+  <h3>Install</h3><p>In Safari tap Share → Add to Home Screen. It opens full screen like any app.</p>
+  <h3>Google client ID</h3><input class="in" id="cidIn" value="${esc(cid)}" placeholder="xxxx.apps.googleusercontent.com" autocapitalize="off" autocorrect="off"><div class="row" style="margin-top:8px"><button class="btn sm" data-savecid>Save client ID</button></div>
+  <p>One-time setup in Google Cloud (console.cloud.google.com):</p>
+  <ol><li>Create a project and enable the <b>People API</b>.</li><li>OAuth consent screen: External, add your Gmail as a test user.</li><li>Credentials → Create OAuth client ID → Web application.</li><li>Authorized JavaScript origin: <code>${esc(location.origin)}</code></li><li>Authorized redirect URI: <code>${esc(REDIRECT)}</code></li><li>Paste the client ID above.</li></ol>
+  <p>Your contacts go straight between your phone and Google. Nothing is stored on any other server. Notes go in each contact's Notes field; check-in data is saved inside the contact too.</p></div>`}
+};
+const TT={c:['Focus','Who to reach today'],a:['All contacts',''],b:['Circles',"Who's warm, cooling or overdue"],s:['Settings','']};
+function render(){$('list').innerHTML=V[tab]();document.querySelectorAll('[data-tab]').forEach(b=>b.closest('nav')&&b.setAttribute('aria-current',b.dataset.tab===tab));
+ $('ttl').textContent=TT[tab][0];if(!busy)$('sub').textContent=tab==='a'?P.length+' people':TT[tab][1];$('q').hidden=tab==='s'}
+
+/* ---------- swipe ---------- */
+let s=null,dragged=false;const list=$('list');
+list.addEventListener('pointerdown',e=>{const fg=e.target.closest('.fg');if(!fg)return;s={fg,x:e.clientX,y:e.clientY,dx:0,lock:null,id:e.pointerId};dragged=false;fg.classList.remove('anim')});
+list.addEventListener('pointermove',e=>{if(!s||e.pointerId!==s.id)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
+ if(s.lock===null&&(Math.abs(dx)>8||Math.abs(dy)>8)){s.lock=Math.abs(dx)>Math.abs(dy)?'x':'y';if(s.lock==='x')try{s.fg.setPointerCapture(e.pointerId)}catch(x){}}
+ if(s.lock!=='x')return;dragged=true;s.dx=Math.max(-160,Math.min(160,dx));s.fg.style.transform=`translateX(${s.dx}px)`;s.fg.previousElementSibling.classList.toggle('text',(s.dx<0)!==swap)});
+const end=()=>{if(!s)return;const{fg,dx}=s;fg.classList.add('anim');fg.style.transform='';const rn=fg.dataset.rn;s=null;const r=dx>90,l=dx<-90;if(r||l){if(r!==swap)doCall(rn);else doText(rn)}};
+list.addEventListener('pointerup',end);list.addEventListener('pointercancel',end);
+
+/* ---------- sheets ---------- */
+const sheet=$('sheet'),box=$('box');
+const open=h=>{box.innerHTML=h;sheet.classList.add('open')};const close=()=>sheet.classList.remove('open');
+const ico={call:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',text:'<path d="M4 4h16v12H8l-4 4z"/>',mail:'<path d="M3 5h18v14H3z"/><path d="m3 6 9 7 9-7"/>',log:'<path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ico[k]}</svg>`;
+function profile(rn){const p=byRn(rn);if(!p)return;const bd=bdDays(p);
+ open(`<div class="ph">${av(p)}<div><h3>${esc(p.n)}</h3><span style="color:var(--mute);font-size:14px">${esc(p.c||'No circle')} · <span class="dot ${heat(p)}" style="display:inline-block;vertical-align:middle"></span> ${heatTxt(p)}</span></div></div>
+ <div class="qa"><button data-call="${esc(rn)}" style="color:var(--teal)" ${p.ph?'':'disabled'}>${svg('call')}Call</button><button data-text="${esc(rn)}" style="color:var(--blue)" ${p.ph?'':'disabled'}>${svg('text')}Text</button>${p.em?`<a href="mailto:${esc(p.em)}">${svg('mail')}Email</a>`:`<button disabled>${svg('mail')}Email</button>`}<button data-logn="${esc(rn)}">${svg('log')}Log</button></div>
+ <dl class="kv"><dt>Phone</dt><dd>${esc(p.ph)||'—'}</dd><dt>Email</dt><dd>${esc(p.em)||'—'}</dd><dt>Birthday</dt><dd>${p.bd?new Date(2000,p.bd.m-1,p.bd.d).toLocaleDateString(undefined,{month:'long',day:'numeric'})+(bd<=30?' · in '+bd+' days':''):'—'}</dd><dt>Last talked</dt><dd>${esc(ago(daysSince(p.last)))}</dd>
+ <dt>Check in</dt><dd><select class="in" data-every="${esc(rn)}" aria-label="Check-in cadence">${[7,14,21,30,60,90,180].map(n=>`<option value="${n}" ${n===p.every?'selected':''}>Every ${n} days</option>`).join('')}</select></dd></dl>
+ <label class="f" for="hk">Ask about next time</label><input class="in" id="hk" data-hook="${esc(rn)}" value="${esc(p.hook)}" placeholder="e.g. the new job">
+ <label class="f" for="nt">Notes</label><textarea id="nt" data-notes="${esc(rn)}">${esc(p.notes)}</textarea>
+ <label class="f">Circle</label><div class="chips">${CIRCLES.map(c=>`<button class="chip" data-circ="${c}" data-prn="${esc(rn)}" aria-pressed="${c===p.c}">${c}</button>`).join('')}</div>
+ <label class="f">History</label><ul class="tl">${p.log.map(l=>`<li><span>${esc(ago(daysSince(l.d)))}</span><span><b>${esc(l.k)}</b>${l.x?' — '+esc(l.x):''}</span></li>`).join('')||'<li><span>—</span><span>No history yet</span></li>'}</ul>
+ <div class="row" style="margin-top:16px"><button class="btn ghost" data-favt="${esc(rn)}">${p.fav?'★ Favorite':'☆ Add to favorites'}</button><button class="btn" data-close>Done</button></div>`)}
+function doCall(rn){const p=byRn(rn);if(!p?.ph){toast('No phone number');return}location.href='tel:'+digits(p.ph);setTimeout(()=>logSheet(rn,'Call'),1200)}
+function doText(rn){const p=byRn(rn);if(!p?.ph){toast('No phone number');return}const d=drafts(p);
+ open(`<div class="ph">${av(p)}<div><h3>Text ${esc(first(p))}</h3><span style="color:var(--mute);font-size:14px">${esc(p.ph)}</span></div></div>
+ <label class="f">Suggested — tap to use</label>${d.map((x,i)=>`<button class="draft" data-dr="${i}" data-drn="${esc(rn)}"><small>${esc(x.w)}</small>${esc(x.t)}</button>`).join('')}
+ <label class="f" for="msg">Message</label><textarea id="msg">${esc(d[0].t)}</textarea>
+ <div class="row" style="margin-top:12px"><button class="btn blue" data-send="${esc(rn)}">Open in Messages</button><button class="btn ghost" data-close>Cancel</button></div>`)}
+function logSheet(rn,k){const p=byRn(rn);
+ open(`<h3 style="margin:0 0 4px;font-size:22px">How did the ${k.toLowerCase()} with ${esc(first(p))} go?</h3>
+ <label class="f">Outcome</label><div class="chips" id="oc">${(k==='Call'?['Talked','Voicemail','No answer']:['Sent','Replied']).map((o,i)=>`<button class="chip" data-oc="${o}" aria-pressed="${i===0}">${o}</button>`).join('')}</div>
+ <label class="f" for="lg">Quick note</label><input class="in" id="lg" placeholder="What did you talk about?">
+ <label class="f" for="hk2">Ask about next time</label><input class="in" id="hk2" value="${esc(p.hook)}" placeholder="e.g. the new job">
+ <div class="row" style="margin-top:16px"><button class="btn" data-save="${esc(rn)}" data-k="${k}">Save</button><button class="btn ghost" data-close>Skip</button></div>`)}
+function addSheet(){if(!hasTok()){toast('Sign in with Google first');return}
+ open(`<h3 style="margin:0;font-size:22px">New contact</h3><form id="nf">
+ <label class="f" for="nn">Name</label><input class="in" id="nn" required autocomplete="off">
+ <label class="f" for="np">Phone</label><input class="in" id="np" type="tel">
+ <label class="f" for="ne">Email</label><input class="in" id="ne" type="email" autocapitalize="off">
+ <label class="f" for="nc">Circle</label><select class="in" id="nc"><option value="">None</option>${CIRCLES.map(c=>`<option>${c}</option>`).join('')}</select>
+ <label class="f" for="nh">Ask about next time</label><input class="in" id="nh" placeholder="e.g. the new job">
+ <div class="row" style="margin-top:16px"><button class="btn">Save to Google</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form>`)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.classList.contains('fg')){if(dragged){dragged=false;return}profile(d.rn);return}
+ if(d.tab){tab=d.tab;ls.set('tab',tab);close();render();$('sv').scrollTop=0}
+ else if(d.open){profile(d.open)}
+ else if(d.call){close();doCall(d.call)}
+ else if(d.text){doText(d.text)}
+ else if(d.logn){logSheet(d.logn,'Call')}
+ else if(d.dr){$('msg').value=drafts(byRn(d.drn))[+d.dr].t}
+ else if(d.send){const p=byRn(d.send);const body=encodeURIComponent($('msg').value);location.href=`sms:${digits(p.ph)}${isIOS?'&':'?'}body=${body}`;setTimeout(()=>logSheet(d.send,'Text'),1200)}
+ else if(d.oc){b.parentElement.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b))}
+ else if(d.save){const p=byRn(d.save);const oc=box.querySelector('#oc [aria-pressed=true]').dataset.oc;const x=$('lg').value.trim();
+  p.log.unshift({d:ymd(today()),k:d.k,x:oc+(x?' — '+x:'')});if(oc!=='No answer'&&oc!=='Voicemail')p.last=ymd(today());p.hook=$('hk2').value.trim();
+  close();render();if(await saveP(p))toast('Saved to Google');render()}
+ else if(d.circ){const p=byRn(d.prn);const old=p.c;if(old===d.circ)return;
+  if(old&&groups[old])await setGroup(p,groups[old],false);if(await setGroup(p,groups[d.circ],true)){p.c=d.circ;ls.set('cache',P);toast('Added to '+d.circ)}render();profile(p.rn)}
+ else if(d.favt){const p=byRn(d.favt);if(await setGroup(p,'contactGroups/starred',!p.fav)){p.fav=!p.fav;ls.set('cache',P)}render();profile(p.rn)}
+ else if(d.mode){mode=d.mode;ls.set('mode',mode);applyMode();render()}
+ else if(d.swp){swap=d.swp==='1';ls.set('swap',swap);render()}
+ else if('signin' in d)signIn();
+ else if('signout' in d){tok=null;ls.set('tok',null);ls.set('consented',false);render();toast('Signed out')}
+ else if('sync' in d)sync();
+ else if('savecid' in d){cid=$('cidIn').value.trim();ls.set('cid',cid);render();toast(cid?'Client ID saved':'Client ID cleared')}
+ else if('close' in d)close();
+});
+let tmr;document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='q'){q=t.value.toLowerCase();clearTimeout(tmr);tmr=setTimeout(render,120)}
+ else if(t.dataset.notes||t.dataset.hook){const p=byRn(t.dataset.notes||t.dataset.hook);if(t.dataset.notes)p.notes=t.value;else p.hook=t.value;p._dirty=true;ls.set('cache',P)}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.every){const p=byRn(t.dataset.every);p.every=+t.value;render();await saveP(p)}
+ else if((t.dataset.notes||t.dataset.hook)){const p=byRn(t.dataset.notes||t.dataset.hook);if(p._dirty){delete p._dirty;if(await saveP(p))toast('Saved to Google')}}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='nf')return;e.preventDefault();const n=$('nn').value.trim();if(!n)return;
+ const c=$('nc').value,ph=$('np').value.trim(),em=$('ne').value.trim(),hook=$('nh').value.trim();
+ const parts=n.split(/\s+/);const person={names:[{givenName:parts[0],familyName:parts.slice(1).join(' ')}],clientData:[{key:'lcrm',value:JSON.stringify({every:30,last:null,hook,log:[{d:ymd(today()),k:'Added',x:''}]})}]};
+ if(ph)person.phoneNumbers=[{value:ph}];if(em)person.emailAddresses=[{value:em}];if(c&&groups[c])person.memberships=[{contactGroupMembership:{contactGroupResourceName:groups[c]}}];
+ try{const r=await api(`people:createContact?personFields=${FIELDS}`,{method:'POST',body:JSON.stringify(person)});P.push(norm(r));ls.set('cache',P);close();render();toast('Saved to Google Contacts')}catch(x){if(x.message!=='auth')toast('Could not save: '+x.message.slice(0,50))}});
+$('addBtn').addEventListener('click',addSheet);
+sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&hasTok()&&Date.now()-synced>5*60e3)sync()});
+
+render();
+if(hasTok()&&(Date.now()-synced>60e3||!P.length))sync();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
