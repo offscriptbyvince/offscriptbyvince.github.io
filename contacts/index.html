@@ -174,7 +174,9 @@ function norm(x){const meta=(x.clientData||[]).find(c=>c.key==='lcrm');let m={};
  const nm=x.names?.[0]?.displayName||x.emailAddresses?.[0]?.value||x.phoneNumbers?.[0]?.value||'(no name)';
  return {rn:x.resourceName,etag:x.etag,n:nm,named:!!x.names?.[0],ph:x.phoneNumbers?.[0]?.value||'',em:x.emailAddresses?.[0]?.value||'',
   c,fav:mem.includes('contactGroups/starred'),bd:b?{m:b.date.month,d:b.date.day}:null,notes:x.biographies?.[0]?.value||'',
-  every:m.every||30,last:m.last||null,hook:m.hook||'',log:m.log||[],photo:ph?.url||''}}
+  every:m.every||30,last:m.last||null,hook:m.hook||'',log:m.log||[],photo:ph?.url||'',
+  gn:x.names?.[0]?.givenName||'',fn:x.names?.[0]?.familyName||'',by:b?.date?.year||null,
+  phs:(x.phoneNumbers||[]).map(v=>({v:v.value,t:v.type||'mobile'})),ems:(x.emailAddresses||[]).map(v=>({v:v.value,t:v.type||'home'}))}}
 async function sync(){if(!cid||!hasTok()||busy)return;busy=true;$('sub').textContent='Syncing…';
  try{
   const gr=await api('contactGroups?pageSize=200');const g={};(gr.contactGroups||[]).forEach(x=>{if(x.groupType==='USER_CONTACT_GROUP')g[x.name]=x.resourceName});
@@ -255,13 +257,28 @@ const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function profile(rn){const p=byRn(rn);if(!p)return;const bd=bdDays(p);
  open(`<div class="ph">${av(p)}<div><h3>${esc(p.n)}</h3><span style="color:var(--mute);font-size:14px">${esc(p.c||'No circle')} · <span class="dot ${heat(p)}" style="display:inline-block;vertical-align:middle"></span> ${heatTxt(p)}</span></div></div>
  <div class="qa"><button data-call="${esc(rn)}" style="color:var(--teal)" ${p.ph?'':'disabled'}>${svg('call')}Call</button><button data-text="${esc(rn)}" style="color:var(--blue)" ${p.ph?'':'disabled'}>${svg('text')}Text</button>${p.em?`<a href="mailto:${esc(p.em)}">${svg('mail')}Email</a>`:`<button disabled>${svg('mail')}Email</button>`}<button data-logn="${esc(rn)}">${svg('log')}Log</button></div>
- <dl class="kv"><dt>Phone</dt><dd>${esc(p.ph)||'—'}</dd><dt>Email</dt><dd>${esc(p.em)||'—'}</dd><dt>Birthday</dt><dd>${p.bd?new Date(2000,p.bd.m-1,p.bd.d).toLocaleDateString(undefined,{month:'long',day:'numeric'})+(bd<=30?' · in '+bd+' days':''):'—'}</dd><dt>Last talked</dt><dd>${esc(ago(daysSince(p.last)))}</dd>
+ <dl class="kv">${(p.phs&&p.phs.length?p.phs:[{v:p.ph,t:'Phone'}]).map(x=>`<dt>${esc(cap(x.t))}</dt><dd>${x.v?`<a href="tel:${esc(digits(x.v))}" style="color:inherit">${esc(x.v)}</a>`:'—'}</dd>`).join('')}${(p.ems&&p.ems.length?p.ems:[{v:p.em,t:'Email'}]).map(x=>`<dt>${x.t==='Email'?'Email':esc(cap(x.t))+' email'}</dt><dd>${esc(x.v)||'—'}</dd>`).join('')}<dt>Birthday</dt><dd>${p.bd?new Date(2000,p.bd.m-1,p.bd.d).toLocaleDateString(undefined,{month:'long',day:'numeric'})+(bd<=30?' · in '+bd+' days':''):'—'}</dd><dt>Last talked</dt><dd>${esc(ago(daysSince(p.last)))}</dd>
  <dt>Check in</dt><dd><select class="in" data-every="${esc(rn)}" aria-label="Check-in cadence">${[7,14,21,30,60,90,180].map(n=>`<option value="${n}" ${n===p.every?'selected':''}>Every ${n} days</option>`).join('')}</select></dd></dl>
  <label class="f" for="hk">Ask about next time</label><input class="in" id="hk" data-hook="${esc(rn)}" value="${esc(p.hook)}" placeholder="e.g. the new job">
  <label class="f" for="nt">Notes</label><textarea id="nt" data-notes="${esc(rn)}">${esc(p.notes)}</textarea>
  <label class="f">Circle</label><div class="chips">${CIRCLES.map(c=>`<button class="chip" data-circ="${c}" data-prn="${esc(rn)}" aria-pressed="${c===p.c}">${c}</button>`).join('')}</div>
  <label class="f">History</label><ul class="tl">${p.log.map(l=>`<li><span>${esc(ago(daysSince(l.d)))}</span><span><b>${esc(l.k)}</b>${l.x?' — '+esc(l.x):''}</span></li>`).join('')||'<li><span>—</span><span>No history yet</span></li>'}</ul>
- <div class="row" style="margin-top:16px"><button class="btn ghost" data-favt="${esc(rn)}">${p.fav?'★ Favorite':'☆ Add to favorites'}</button><button class="btn" data-close>Done</button></div>`)}
+ <div class="row" style="margin-top:16px"><button class="btn ghost" data-favt="${esc(rn)}">${p.fav?'★ Favorite':'☆ Add to favorites'}</button><button class="btn ghost" data-edit="${esc(rn)}">Edit</button><button class="btn" data-close>Done</button></div>`)}
+const cap=t=>String(t||'').replace(/^./,c=>c.toUpperCase());
+const PT=['mobile','home','work','main','other'],ET=['home','work','other'];
+const erow=(k,x)=>`<div class="er" style="display:flex;gap:6px;margin-bottom:6px"><input class="in" data-k="${k}" type="${k==='ph'?'tel':'email'}" value="${esc(x.v)}" style="flex:1" autocapitalize="off"><select class="in" data-kt="${k}" style="width:auto">${(k==='ph'?PT:ET).map(t=>`<option value="${t}" ${t===x.t?'selected':''}>${cap(t)}</option>`).join('')}</select><button type="button" class="btn ghost sm" data-rmrow aria-label="Remove">✕</button></div>`;
+function editSheet(rn){const p=byRn(rn);if(!hasTok()){toast('Sign in with Google first');return}
+ const phs=p.phs&&p.phs.length?p.phs:[{v:'',t:'mobile'}],ems=p.ems&&p.ems.length?p.ems:[{v:'',t:'home'}];
+ open(`<h3 style="margin:0;font-size:22px">Edit contact</h3><form id="ef" data-rn="${esc(rn)}">
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="f" for="eg">First name</label><input class="in" id="eg" value="${esc(p.gn||(p.named?'':''))}"></div><div><label class="f" for="efn">Last name</label><input class="in" id="efn" value="${esc(p.fn)}"></div></div>
+ <label class="f">Phone</label><div id="phl">${phs.map(x=>erow('ph',x)).join('')}</div><button type="button" class="btn ghost sm" data-addrow="ph">+ Add phone</button>
+ <label class="f">Email</label><div id="eml">${ems.map(x=>erow('em',x)).join('')}</div><button type="button" class="btn ghost sm" data-addrow="em">+ Add email</button>
+ <label class="f">Birthday</label><div style="display:flex;gap:8px"><select class="in" id="bm" style="flex:2"><option value="">Month</option>${[...Array(12)].map((_,i)=>`<option value="${i+1}" ${p.bd&&p.bd.m===i+1?'selected':''}>${new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'})}</option>`).join('')}</select><input class="in" id="bdd" type="number" min="1" max="31" placeholder="Day" value="${p.bd?p.bd.d:''}" style="flex:1"><input class="in" id="byr" type="number" placeholder="Year" value="${p.by||''}" style="flex:1.3"></div>
+ <div class="row" style="margin-top:18px"><button class="btn">Save to Google</button><button type="button" class="btn ghost" data-open="${esc(rn)}">Cancel</button></div>
+ <div style="margin-top:28px;padding-top:16px;border-top:1px solid var(--line)"><button type="button" class="btn ghost wide" data-del="${esc(rn)}" style="color:var(--claret);border-color:var(--claret)">Delete contact</button></div></form>`)}
+function delSheet(rn){const p=byRn(rn);
+ open(`<h3 style="margin:0 0 8px;font-size:22px">Delete ${esc(p.n)}?</h3><p style="margin:0 0 16px;color:var(--mute)">This removes them from Google Contacts and from your iPhone once it syncs. It can't be undone here. Google keeps deleted contacts for 30 days under Trash at contacts.google.com.</p>
+ <div class="row"><button class="btn" data-delyes="${esc(rn)}" style="background:var(--claret)">Delete</button><button class="btn ghost" data-edit="${esc(rn)}">Cancel</button></div>`)}
 function doCall(rn){const p=byRn(rn);if(!p?.ph){toast('No phone number');return}location.href='tel:'+digits(p.ph);setTimeout(()=>logSheet(rn,'Call'),1200)}
 function doText(rn){const p=byRn(rn);if(!p?.ph){toast('No phone number');return}const d=drafts(p);
  open(`<div class="ph">${av(p)}<div><h3>Text ${esc(first(p))}</h3><span style="color:var(--mute);font-size:14px">${esc(p.ph)}</span></div></div>
@@ -306,6 +323,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if('signout' in d){tok=null;ls.set('tok',null);ls.set('consented',false);render();toast('Signed out')}
  else if('sync' in d)sync();
  else if('savecid' in d){cid=$('cidIn').value.trim();ls.set('cid',cid);render();toast(cid?'Client ID saved':'Client ID cleared')}
+ else if(d.edit){editSheet(d.edit)}
+ else if(d.addrow){const k=d.addrow;$(k==='ph'?'phl':'eml').insertAdjacentHTML('beforeend',erow(k,{v:'',t:k==='ph'?'mobile':'home'}))}
+ else if('rmrow' in d){b.closest('.er').remove()}
+ else if(d.del){delSheet(d.del)}
+ else if(d.delyes){const p=byRn(d.delyes);b.disabled=true;try{await api(`${p.rn}:deleteContact`,{method:'DELETE'});P=P.filter(x=>x!==p);ls.set('cache',P);close();render();toast('Deleted '+p.n)}catch(x){b.disabled=false;if(x.message!=='auth')toast('Could not delete: '+x.message.slice(0,50))}}
  else if('close' in d)close();
 });
 let tmr;document.addEventListener('input',e=>{const t=e.target;
@@ -313,6 +335,14 @@ let tmr;document.addEventListener('input',e=>{const t=e.target;
  else if(t.dataset.notes||t.dataset.hook){const p=byRn(t.dataset.notes||t.dataset.hook);if(t.dataset.notes)p.notes=t.value;else p.hook=t.value;p._dirty=true;ls.set('cache',P)}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.every){const p=byRn(t.dataset.every);p.every=+t.value;render();await saveP(p)}
  else if((t.dataset.notes||t.dataset.hook)){const p=byRn(t.dataset.notes||t.dataset.hook);if(p._dirty){delete p._dirty;if(await saveP(p))toast('Saved to Google')}}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='ef')return;e.preventDefault();const p=byRn(e.target.dataset.rn);
+ const rows=k=>[...box.querySelectorAll(`input[data-k=${k}]`)].map(i=>({value:i.value.trim(),type:i.nextElementSibling.value})).filter(x=>x.value);
+ const gn=$('eg').value.trim(),fn=$('efn').value.trim(),m=+$('bm').value,dd=+$('bdd').value,yr=+$('byr').value;
+ const body={etag:p.etag,names:gn||fn?[{givenName:gn,familyName:fn}]:[],phoneNumbers:rows('ph'),emailAddresses:rows('em'),birthdays:m&&dd?[{date:yr?{year:yr,month:m,day:dd}:{month:m,day:dd}}]:[]};
+ const btn=e.target.querySelector('button.btn:not(.ghost)');btn.disabled=true;btn.textContent='Saving…';
+ try{const r=await api(`${p.rn}:updateContact?updatePersonFields=names,phoneNumbers,emailAddresses,birthdays&personFields=${FIELDS}`,{method:'PATCH',body:JSON.stringify(body)});
+  Object.assign(p,norm(r));ls.set('cache',P);render();profile(p.rn);toast('Saved to Google')}
+ catch(x){btn.disabled=false;btn.textContent='Save to Google';if(x.message!=='auth')toast(/etag|FAILED_PRECONDITION/i.test(x.message)?'Changed elsewhere — sync and try again':'Could not save: '+x.message.slice(0,50))}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='nf')return;e.preventDefault();const n=$('nn').value.trim();if(!n)return;
  const c=$('nc').value,ph=$('np').value.trim(),em=$('ne').value.trim(),hook=$('nh').value.trim();
  const parts=n.split(/\s+/);const person={names:[{givenName:parts[0],familyName:parts.slice(1).join(' ')}],clientData:[{key:'lcrm',value:JSON.stringify({every:30,last:null,hook,log:[{d:ymd(today()),k:'Added',x:''}]})}]};
