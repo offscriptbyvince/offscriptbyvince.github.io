@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff8f5,#2a201c);--ink:light-dark(#1a1817,#f6ece8);--mute:light-dark(#6b5f5a,#b8a8a1);--line:light-dark(#f0cfc6,#3d302a);--teal:light-dark(#0d7680,#3fb3bd);--blue:light-dark(#2f4fc4,#7d97ff);--claret:light-dark(#990f3d,#ff6b8f);--amber:light-dark(#a86200,#f0b04a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff8f5,#2a201c);--ink:light-dark(#1a1817,#f6ece8);--mute:light-dark(#6b5f5a,#b8a8a1);--line:light-dark(#f0cfc6,#3d302a);--teal:light-dark(#0d7680,#3fb3bd);--blue:light-dark(#2f4fc4,#7d97ff);--claret:light-dark(#990f3d,#ff6b8f);--amber:light-dark(#a86200,#f0b04a);--tealbg:light-dark(#d5ecee,#123236)}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -92,6 +92,19 @@ h2{font-size:13px;font-weight:700;margin:0;padding:14px 16px 6px;color:var(--mut
 .fam{display:flex;flex-wrap:wrap;gap:8px}.fam span{background:var(--bg);border:1px solid var(--line);padding:4px 10px;font-size:14px}.fam small{color:var(--mute)}
 .chip.addc{border-style:dashed;color:var(--mute);border-color:var(--mute)}
 .box.tall{min-height:80dvh}
+.comp{border:1px solid var(--line);background:var(--bg)}.tb{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:4px}.tb button{min-width:42px;min-height:38px;border:0;background:none;font-weight:700}
+.ed{min-height:80px;padding:10px 12px;outline:none;font-size:16px}.ed:empty::before{content:attr(data-ph);color:var(--mute)}
+.comp .ft{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-top:1px solid var(--line)}.comp .ft label{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.rich ul,.rich ol{margin:4px 0;padding-left:20px}.rich p{margin:0 0 4px}
+.rich .todo{display:flex;gap:8px;align-items:flex-start;margin:3px 0}.ncard .rich .todo{cursor:pointer}
+.rich .todo i{width:18px;height:18px;flex:none;border:2px solid var(--mute);margin-top:2px;font-style:normal;display:grid;place-items:center;font-size:12px;font-weight:800}
+.rich .todo.done i{background:var(--teal);border-color:var(--teal);color:#fff}.rich .todo.done{text-decoration:line-through;color:var(--mute)}
+.ncard{border:1px solid var(--line);background:var(--bg);padding:12px;margin-bottom:10px}.ncard.pinned{border-left:4px solid var(--claret)}
+.when{font-size:12px;color:var(--mute);margin-bottom:4px;display:flex;gap:8px;align-items:center}.pin{font-size:11px;font-weight:700;color:var(--claret)}
+.kebab{border:0;background:none;color:var(--teal);min-height:30px;font-size:13px;font-weight:700}.when .kebab:first-of-type{margin-left:auto}
+a.ev{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}a.ev:first-of-type{border-top:0}a.ev.past{opacity:.6}
+.date{border:1px solid var(--ink);text-align:center;padding:4px 0;line-height:1.1}.date b{display:block;font-size:20px;font-weight:800}.date span{font-size:11px;font-weight:700;text-transform:uppercase}
+.map{display:block;width:100%;height:190px;border:1px solid var(--line)}.map.mock{display:grid;place-content:center;text-align:center;background:linear-gradient(135deg,var(--tealbg,#d5ecee),var(--bg));gap:4px}.map.mock span{font-weight:700}.map.mock small{color:var(--mute)}
 .kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 12px;font-size:15px;margin:0 0 14px}.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
 label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
 textarea,.in{width:100%;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px}
@@ -134,9 +147,10 @@ textarea{min-height:80px;resize:vertical}.in{min-height:46px}
 <script>
 {
 /* ---------- config & storage ---------- */
-const SCOPE='https://www.googleapis.com/auth/contacts';
+const S_C='https://www.googleapis.com/auth/contacts',S_D='https://www.googleapis.com/auth/drive.appdata',S_K='https://www.googleapis.com/auth/calendar.events';
+const SCOPE=[S_C,S_D,S_K].join(' ');
 const API='https://people.googleapis.com/v1/';
-const FIELDS='names,phoneNumbers,emailAddresses,birthdays,biographies,memberships,clientData,photos,relations';
+const FIELDS='names,phoneNumbers,emailAddresses,birthdays,biographies,memberships,clientData,photos,relations,addresses';
 const CIRCLES=['Family','Church','Work','Friends'];
 const CCOL={Family:'#990f3d',Church:'#6a3fb0',Work:'#0d7680',Friends:'#a86200'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -176,18 +190,19 @@ const bdDays=p=>{if(!p.bd)return null;const t=today();let d=new Date(t.getFullYe
 
 /* ---------- auth (OAuth redirect, works in home-screen mode) ---------- */
 (function readHash(){if(!location.hash.includes('access_token'))return;const h=new URLSearchParams(location.hash.slice(1));
- tok={t:h.get('access_token'),exp:Date.now()+(+h.get('expires_in')||3600)*1000-60000};ls.set('tok',tok);
+ tok={t:h.get('access_token'),exp:Date.now()+(+h.get('expires_in')||3600)*1000-60000,sc:h.get('scope')||''};ls.set('tok',tok);
  history.replaceState(null,'',location.pathname);})();
 const hasTok=()=>tok&&tok.exp>Date.now();
 function signIn(){if(!cid){tab='s';render();toast('Add your Google client ID first');return}
  const u=new URL('https://accounts.google.com/o/oauth2/v2/auth');
- u.search=new URLSearchParams({client_id:cid,redirect_uri:REDIRECT,response_type:'token',scope:SCOPE,include_granted_scopes:'true',prompt:ls.get('consented',false)?'':'consent'});
- ls.set('consented',true);location.href=u}
+ u.search=new URLSearchParams({client_id:cid,redirect_uri:REDIRECT,response_type:'token',scope:SCOPE,include_granted_scopes:'true',prompt:ls.get('consentV',0)>=2?'':'consent'});
+ ls.set('consentV',2);location.href=u}
+const hasD=()=>hasTok()&&(tok.sc||'').includes('drive.appdata'),hasK=()=>hasTok()&&(tok.sc||'').includes('calendar');
 async function api(path,opt={}){if(!hasTok()){signIn();throw new Error('auth')}
- const r=await fetch(path.startsWith('http')?path:API+path,{...opt,headers:{Authorization:'Bearer '+tok.t,'Content-Type':'application/json'}});
+ const r=await fetch(path.startsWith('http')?path:API+path,{...opt,headers:{Authorization:'Bearer '+tok.t,'Content-Type':opt.ct||'application/json'}});
  if(r.status===401){tok=null;ls.set('tok',null);signIn();throw new Error('auth')}
  if(!r.ok){const t=await r.text();throw new Error(t.slice(0,200))}
- return r.status===204?{}:r.json()}
+ if(r.status===204)return {};const tx=await r.text();try{return tx?JSON.parse(tx):{}}catch(e){return {}}}
 
 /* ---------- data ---------- */
 function norm(x){const meta=(x.clientData||[]).find(c=>c.key==='lcrm');let m={};try{m=JSON.parse(meta?.value||'{}')}catch(e){}
@@ -196,7 +211,7 @@ function norm(x){const meta=(x.clientData||[]).find(c=>c.key==='lcrm');let m={};
  const b=(x.birthdays||[]).find(b=>b.date?.month);const ph=(x.photos||[]).find(p=>!p.default);
  const nm=x.names?.[0]?.displayName||x.emailAddresses?.[0]?.value||x.phoneNumbers?.[0]?.value||'(no name)';
  return {rn:x.resourceName,etag:x.etag,n:nm,named:!!x.names?.[0],ph:x.phoneNumbers?.[0]?.value||'',em:x.emailAddresses?.[0]?.value||'',
-  c,cs,fam:(x.relations||[]).map(r=>({n:r.person,t:r.type||''})),next:m.next||null,how:m.how||'',fav:mem.includes('contactGroups/starred'),bd:b?{m:b.date.month,d:b.date.day}:null,notes:x.biographies?.[0]?.value||'',
+  c,cs,fam:(x.relations||[]).map(r=>({n:r.person,t:r.type||''})),next:m.next||null,how:m.how||'',addr:(()=>{const a=(x.addresses||[])[0];if(!a)return null;const fv=a.formattedValue||[a.streetAddress,a.city,[a.region,a.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ');return fv?{fv,st:a.streetAddress||'',city:a.city||'',rg:a.region||'',pc:a.postalCode||'',t:a.type||'home'}:null})(),fav:mem.includes('contactGroups/starred'),bd:b?{m:b.date.month,d:b.date.day}:null,notes:x.biographies?.[0]?.value||'',
   every:m.every||30,last:m.last||null,hook:m.hook||'',log:m.log||[],photo:ph?.url||'',
   gs:mem,gn:x.names?.[0]?.givenName||'',fn:x.names?.[0]?.familyName||'',by:b?.date?.year||null,
   phs:(x.phoneNumbers||[]).map(v=>({v:v.value,t:v.type||'mobile'})),ems:(x.emailAddresses||[]).map(v=>({v:v.value,t:v.type||'home'}))}}
@@ -206,7 +221,8 @@ async function sync(){if(!cid||!hasTok()||busy)return;busy=true;$('sub').textCon
   for(const n of CIRCLES)if(!g[n]){const r=await api('contactGroups',{method:'POST',body:JSON.stringify({contactGroup:{name:n}})});g[n]=r.resourceName}
   groups=g;ls.set('groups',g);
   let out=[],pt='';do{const r=await api(`people/me/connections?pageSize=1000&personFields=${FIELDS}&sortOrder=FIRST_NAME_ASCENDING${pt?'&pageToken='+pt:''}`);out=out.concat(r.connections||[]);pt=r.nextPageToken||''}while(pt);
-  P=out.map(norm);synced=Date.now();ls.set('cache',P);ls.set('synced',synced);
+  P=out.map(norm);synced=Date.now();ls.set('cache',P);ls.set('synced',synced);EV={};
+  await loadNotes();
  }catch(e){if(e.message!=='auth')toast('Sync failed: '+e.message.slice(0,60))}
  busy=false;render()}
 const metaOf=p=>JSON.stringify({every:p.every,last:p.last,hook:p.hook,next:p.next||null,how:p.how||'',log:p.log.slice(0,15)});
@@ -232,7 +248,7 @@ function drafts(p){const f=first(p),out=[],bd=bdDays(p);
 /* ---------- views ---------- */
 const metaLast=p=>`${heat(p)==='cold'?'<span class="over">Reach out</span> · ':''}Last ${esc(ago(daysSince(p.last)))}`;
 const row=(p,meta)=>`<div class="sw"><div class="bg">${swap?'<span>💬 Text</span><span>Call 📞</span>':'<span>📞 Call</span><span>Text 💬</span>'}</div><button class="fg" data-rn="${esc(p.rn)}">${av(p)}<span class="grow"><span class="t">${esc(p.n)}</span><span class="m">${meta}</span></span><span class="dot ${heat(p)}" title="${heatTxt(p)}"></span></button></div>`;
-const setupBanner=()=>!cid?`<div class="banner"><b>Connect Google Contacts</b>One-time setup: add your Google client ID in Settings.<div class="row" style="margin-top:10px"><button class="btn sm" data-tab="s">Open Settings</button></div></div>`:!hasTok()?`<div class="banner"><b>Sign in to sync</b>${P.length?'Showing your saved copy. ':''}Sign in with Google to load and save contacts.<div class="row" style="margin-top:10px"><button class="btn sm" data-signin>Sign in with Google</button></div></div>`:'';
+const setupBanner=()=>!cid?`<div class="banner"><b>Connect Google Contacts</b>One-time setup: add your Google client ID in Settings.<div class="row" style="margin-top:10px"><button class="btn sm" data-tab="s">Open Settings</button></div></div>`:!hasTok()?`<div class="banner"><b>Sign in to sync</b>${P.length?'Showing your saved copy. ':''}Sign in with Google to load and save contacts.<div class="row" style="margin-top:10px"><button class="btn sm" data-signin>Sign in with Google</button></div></div>`:!(hasD()&&hasK())?`<div class="banner"><b>Turn on Notes &amp; Calendar</b>Sign in once more and allow Drive and Calendar to use dated notes and linked events.<div class="row" style="margin-top:10px"><button class="btn sm" data-signin>Reconnect Google</button></div></div>`:'';
 const V={
  c(){const ps=P.filter(match);const due=ps.filter(p=>(ratio(p)??0)>=.9).sort((a,b)=>ratio(b)-ratio(a));
   const bds=ps.map(p=>[p,bdDays(p)]).filter(([,d])=>d!=null&&d<=30).sort((a,b)=>a[1]-b[1]);
@@ -354,9 +370,36 @@ const sheet=$('sheet'),box=$('box');
 const open=h=>{box.innerHTML=h;box.classList.remove('tall');sheet.classList.add('open')};const close=()=>sheet.classList.remove('open');
 const ico={call:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',text:'<path d="M4 4h16v12H8l-4 4z"/>',mail:'<path d="M3 5h18v14H3z"/><path d="m3 6 9 7 9-7"/>',log:'<path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',cal:'<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ico[k]}</svg>`;
+/* ---- Drive notes (private app folder) ---- */
+let NOTES=ls.get('notes',{}),nfid=ls.get('nfid',null),EV={};
+const DRV='https://www.googleapis.com/drive/v3/files',UPL='https://www.googleapis.com/upload/drive/v3/files';
+async function loadNotes(){if(!hasD())return;try{const r=await api(`${DRV}?spaces=appDataFolder&q=${encodeURIComponent("name='lcrm-notes.json'")}&fields=files(id)`);
+ if(r.files&&r.files[0]){nfid=r.files[0].id;ls.set('nfid',nfid);const j=await api(`${DRV}/${nfid}?alt=media`);NOTES=j.notes||{};ls.set('notes',NOTES)}}catch(e){if(e.message!=='auth')toast('Notes didn’t load')}}
+let ntm;function saveNotes(){ls.set('notes',NOTES);clearTimeout(ntm);ntm=setTimeout(pushNotes,700)}
+async function pushNotes(){if(!hasD())return;const data=JSON.stringify({v:1,notes:NOTES});try{
+ if(!nfid){const bd='lcrm'+Date.now();const body=`--${bd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:'lcrm-notes.json',parents:['appDataFolder']})}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${data}\r\n--${bd}--`;
+  const r=await api(`${UPL}?uploadType=multipart`,{method:'POST',body,ct:'multipart/related; boundary='+bd});nfid=r.id;ls.set('nfid',nfid)}
+ else await api(`${UPL}/${nfid}?uploadType=media`,{method:'PATCH',body:data})}catch(e){if(e.message!=='auth')toast('Couldn’t save notes to Drive')}}
+const notesOf=rn=>(NOTES[rn]||[]).slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.d.localeCompare(a.d));
+function clean(html){const t=document.createElement('template');t.innerHTML=html;const OK=['B','STRONG','I','EM','U','UL','OL','LI','P','BR','DIV','SPAN'];
+ const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===1){walk(c);if(!OK.includes(c.tagName)){c.replaceWith(...c.childNodes);return}const cls=c.getAttribute('class')||'';[...c.attributes].forEach(a=>c.removeAttribute(a.name));
+   if(c.tagName==='DIV'&&/todo/.test(cls))c.setAttribute('class','todo'+(/done/.test(cls)?' done':''))}else if(c.nodeType!==3)c.remove()})};
+ walk(t.content);t.content.querySelectorAll('.todo').forEach(d=>{if(!d.querySelector('i'))d.prepend(document.createElement('i'));d.querySelector('i').textContent=d.classList.contains('done')?'✓':''});return t.innerHTML.trim()}
+const plain=h=>{const t=document.createElement('div');t.innerHTML=h;return t.textContent.trim()};
+const fmtNoteDate=iso=>{const d=new Date(iso);const n=daysSince(ymd(d));return (n===0?'Today':n===1?'Yesterday':n<7?d.toLocaleDateString(undefined,{weekday:'long'}):d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:d.getFullYear()!==new Date().getFullYear()?'numeric':undefined}))+' · '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
+/* ---- Calendar ---- */
+const CAL='https://www.googleapis.com/calendar/v3/calendars/primary/events';
+async function loadEvents(p){if(!hasK())return;const lo=new Date();lo.setDate(lo.getDate()-180);const hi=new Date();hi.setDate(hi.getDate()+365);
+ const base=`${CAL}?singleEvents=true&orderBy=startTime&maxResults=50&timeMin=${encodeURIComponent(lo.toISOString())}&timeMax=${encodeURIComponent(hi.toISOString())}`;
+ const qs=[`&privateExtendedProperty=${encodeURIComponent('lcrmRn='+p.rn)}`];if(p.em)qs.push('&q='+encodeURIComponent(p.em));else if(p.named&&p.n.length>4)qs.push('&q='+encodeURIComponent(p.n));
+ try{const seen={};for(const q of qs){const r=await api(base+q);(r.items||[]).forEach(e=>{if(e.status!=='cancelled')seen[e.id]=e})}
+  EV[p.rn]=Object.values(seen).map(e=>({id:e.id,t:e.summary||'(no title)',s:e.start?.dateTime||e.start?.date,allDay:!e.start?.dateTime,loc:e.location||'',link:e.htmlLink||''})).sort((a,b)=>a.s.localeCompare(b.s))}
+ catch(e){EV[p.rn]=[];if(e.message!=='auth')toast('Calendar didn’t load')}}
+const evRow=e=>{const d=new Date(e.allDay?e.s+'T00:00':e.s);const past=d<new Date(today());return `<a class="ev${past?' past':''}" href="${esc(e.link)}" target="_blank" rel="noopener"><div class="date"><span>${d.toLocaleDateString(undefined,{month:'short'})}</span><b>${d.getDate()}</b></div><div><div style="font-weight:600">${esc(e.t)}</div><div style="font-size:13px;color:var(--mute)">${d.toLocaleDateString(undefined,{weekday:'short'})}${e.allDay?' · all day':' · '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}${e.loc?' · '+esc(e.loc):''}</div></div></a>`};
+const mapEmbed=a=>window.__MOCK__?`<div class="map mock"><span>📍 Map preview</span><small>Shows a live map in the real app</small></div>`:`<iframe class="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(a.fv)}&z=15&output=embed" title="Map of ${esc(a.fv)}"></iframe>`;
 let ptab='overview',prn='';
 const RELS=['spouse','partner','child','mother','father','brother','sister','friend','relative','other'];
-function profile(rn,t){const p=byRn(rn);if(!p)return;if(rn!==prn||t){ptab=t||'overview';prn=rn}const bd=bdDays(p);
+function profile(rn,t){const p=byRn(rn);if(!p)return;if(hasK()&&!EV[rn]&&ptab!=='calendar')loadEvents(p).then(()=>{if(prn===rn&&ptab==='overview'&&sheet.classList.contains('open')&&!document.activeElement?.matches('input,textarea'))profile(rn)});if(rn!==prn||t){ptab=t||'overview';prn=rn}const bd=bdDays(p);
  const T=[['overview','Overview'],['notes','Notes'],['activity','Activity'],['calendar','Calendar']];
  let body='';
  if(ptab==='overview'){const dn=dueIn(p);
@@ -366,17 +409,37 @@ function profile(rn,t){const p=byRn(rn);if(!p)return;if(rn!==prn||t){ptab=t||'ov
   <dt>Check in</dt><dd><select class="in" data-every="${esc(rn)}" aria-label="Check-in cadence">${[7,14,21,30,60,90,180].map(n=>`<option value="${n}" ${n===p.every?'selected':''}>Every ${n} days</option>`).join('')}</select></dd></dl>
   <label class="f" for="hw">How we met</label><input class="in" id="hw" data-how="${esc(rn)}" value="${esc(p.how)}" placeholder="e.g. The Block Church, 2019">
   <label class="f" for="hk">Ask about next time</label><input class="in" id="hk" data-hook="${esc(rn)}" value="${esc(p.hook)}" placeholder="e.g. the new job"></div>
+  <div class="psec"><h4>Address <button data-edit="${esc(rn)}">${p.addr?'Edit':'+ Add'}</button></h4>${p.addr?`<p style="margin:0 0 10px">${esc(p.addr.fv)} <small style="color:var(--mute)">${esc(cap(p.addr.t))}</small></p>${mapEmbed(p.addr)}<div class="row" style="margin-top:10px"><a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none" href="https://maps.apple.com/?daddr=${encodeURIComponent(p.addr.fv)}" target="_blank" rel="noopener">Directions</a><a class="btn ghost sm" style="display:inline-flex;align-items:center;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.addr.fv)}" target="_blank" rel="noopener">Google Maps</a></div>`:'<p style="margin:0;color:var(--mute);font-size:14px">No address yet. Add one to see it on a map.</p>'}</div>
+  ${(EV[rn]||[]).filter(e=>new Date(e.allDay?e.s+'T00:00':e.s)>=new Date(today())).slice(0,1).map(e=>`<div class="psec"><h4>Coming up <button data-ptab="calendar" data-prn2="${esc(rn)}">See all</button></h4>${evRow(e)}</div>`).join('')}
   <div class="psec"><h4>Family <button data-fam="${esc(rn)}">${(p.fam||[]).length?'Edit':'+ Add'}</button></h4>${(p.fam||[]).length?`<div class="fam">${p.fam.map(f=>`<span>${esc(f.n)} <small>${esc(cap(f.t))}</small></span>`).join('')}</div>`:'<p style="margin:0;color:var(--mute);font-size:14px">Spouse, kids, parents — saved to Google and shown on your iPhone.</p>'}</div>
   <div class="row" style="margin-top:8px"><button class="btn ghost" data-favt="${esc(rn)}">${p.fav?'★ Favorite':'☆ Add to favorites'}</button><button class="btn" data-close>Done</button></div>`}
- if(ptab==='notes')body=`<div class="psec"><label class="f" for="nt" style="margin-top:0">Notes</label><textarea id="nt" data-notes="${esc(rn)}" style="min-height:220px">${esc(p.notes)}</textarea>
-  <p style="font-size:13px;color:var(--mute);margin:8px 0 0">Saves to the contact's Notes in Google when you tap away — it also shows on your iPhone. Dated notes with bold, bullets and checklists come in Phase 2.</p></div>`;
+ if(ptab==='notes'){const ns=notesOf(rn);body=`<div class="psec">${hasD()?`<div class="comp"><div class="tb" role="toolbar" aria-label="Formatting"><button type="button" data-fmt="bold" aria-label="Bold"><b>B</b></button><button type="button" data-fmt="italic" aria-label="Italic"><i>I</i></button><button type="button" data-fmt="insertUnorderedList" aria-label="Bullets">•≡</button><button type="button" data-fmt="todo" aria-label="Checklist item">☐</button></div>
+  <div class="ed rich" id="ned" contenteditable="true" data-ph="New note… bold, bullets, checklists"></div>
+  <div class="ft"><label><input type="checkbox" id="npin"> Pin to top</label><button class="btn sm" data-nsave="${esc(rn)}">Save note</button></div></div>
+  <h4 style="margin:16px 0 6px">${ns.length} note${ns.length===1?'':'s'} · newest first</h4>
+  ${ns.map(n=>`<div class="ncard${n.pin?' pinned':''}" data-nid="${esc(n.id)}"><div class="when">${n.pin?'<span class="pin">PINNED</span>':''}${esc(fmtNoteDate(n.d))}<button class="kebab" data-npin="${esc(n.id)}" data-nrn="${esc(rn)}">${n.pin?'Unpin':'Pin'}</button><button class="kebab" data-ndel="${esc(n.id)}" data-nrn="${esc(rn)}">Delete</button></div><div class="rich">${n.h}</div></div>`).join('')||'<p style="color:var(--mute);font-size:14px;margin:0">No notes yet.</p>'}`
+  :`<div class="banner" style="margin:0"><b>Turn on dated notes</b>Sign in once more and allow Drive to keep notes with dates, formatting and checklists.<div class="row" style="margin-top:10px"><button class="btn sm" data-signin>Reconnect Google</button></div></div>`}</div>
+  <div class="psec"><label class="f" for="nt" style="margin-top:0">Contact notes · shows on your iPhone</label><textarea id="nt" data-notes="${esc(rn)}" style="min-height:110px">${esc(p.notes)}</textarea><p style="font-size:12px;color:var(--mute);margin:6px 0 0">Plain text, saved to the contact in Google when you tap away.</p></div>`}
  if(ptab==='activity')body=`<div class="psec"><div class="row" style="margin-bottom:12px"><button class="btn sm" data-logk="Call" data-lrn="${esc(rn)}">+ Log call</button><button class="btn ghost sm" data-logk="Text" data-lrn="${esc(rn)}">+ Log text</button></div>
   <p style="margin:0 0 6px;font-size:14px;color:var(--mute)">Last talked ${esc(ago(daysSince(p.last)))}</p>
   <ul class="tl">${p.log.map(l=>`<li><span>${esc(ago(daysSince(l.d)))}</span><span><b>${esc(l.k)}</b>${l.x?' — '+esc(l.x):''}</span></li>`).join('')||'<li><span>—</span><span>No history yet. Swipe to call or text, or log one here.</span></li>'}</ul></div>`;
- if(ptab==='calendar')body=`<div class="psec"><div class="banner" style="margin:0"><b>Calendar is coming in Phase 2</b>Events you share with ${esc(first(p))} will show here, plus a Schedule button that adds to Google Calendar.</div></div>`;
+ if(ptab==='calendar'){if(!hasK())body=`<div class="psec"><div class="banner" style="margin:0"><b>Turn on Calendar</b>Sign in once more and allow Calendar to see and schedule events with ${esc(first(p))}.<div class="row" style="margin-top:10px"><button class="btn sm" data-signin>Reconnect Google</button></div></div></div>`;
+  else if(!EV[rn]){body=`<div class="psec"><p style="color:var(--mute)">Loading events…</p></div>`;loadEvents(p).then(()=>{if(prn===rn&&ptab==='calendar'&&sheet.classList.contains('open'))profile(rn)})}
+  else{const now=new Date(today());const up=EV[rn].filter(e=>new Date(e.allDay?e.s+'T00:00':e.s)>=now),past=EV[rn].filter(e=>new Date(e.allDay?e.s+'T00:00':e.s)<now).reverse().slice(0,10);
+   body=`<div class="psec"><h4>Upcoming <button data-sched="${esc(rn)}">+ Schedule</button></h4>${up.map(evRow).join('')||'<p style="margin:0;color:var(--mute);font-size:14px">Nothing scheduled.</p>'}</div>
+   <div class="psec"><h4>Past</h4>${past.map(evRow).join('')||'<p style="margin:0;color:var(--mute);font-size:14px">No past events found.</p>'}</div>
+   <p style="font-size:12px;color:var(--mute);margin:8px 0 0">Shows events from your Google Calendar that include ${p.em?esc(p.em):'their name'}, plus anything you schedule here.</p>`}}
  open(`<div class="ph">${av(p)}<div><h3>${esc(p.n)}</h3><span style="color:var(--mute);font-size:14px"><span class="dot ${heat(p)}" style="display:inline-block;vertical-align:middle"></span> ${heatTxt(p)}${(p.cs||[]).length?' · '+p.cs.map(esc).join(' · '):''}</span></div></div>
- <div class="qa"><button data-call="${esc(rn)}" style="color:var(--teal)" ${p.ph?'':'disabled'}>${svg('call')}Call</button><button data-text="${esc(rn)}" style="color:var(--blue)" ${p.ph?'':'disabled'}>${svg('text')}Text</button><button data-ptab="calendar" data-prn2="${esc(rn)}">${svg('cal')}Schedule</button><button data-ptab="notes" data-prn2="${esc(rn)}">${svg('log')}Note</button></div>
+ <div class="qa"><button data-call="${esc(rn)}" style="color:var(--teal)" ${p.ph?'':'disabled'}>${svg('call')}Call</button><button data-text="${esc(rn)}" style="color:var(--blue)" ${p.ph?'':'disabled'}>${svg('text')}Text</button><button ${hasK()?`data-sched="${esc(rn)}"`:`data-ptab="calendar" data-prn2="${esc(rn)}"`}>${svg('cal')}Schedule</button><button data-ptab="notes" data-prn2="${esc(rn)}">${svg('log')}Note</button></div>
  <div class="ptabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-ptab="${k}" data-prn2="${esc(rn)}" aria-selected="${k===ptab}">${l}</button>`).join('')}</div>${body}`);box.classList.add('tall')}
+function schedSheet(rn){const p=byRn(rn);const d=new Date(today());d.setDate(d.getDate()+7);
+ open(`<h3 style="margin:0 0 4px;font-size:22px">Schedule with ${esc(first(p))}</h3><p style="margin:0;color:var(--mute);font-size:14px">Adds to your Google Calendar and links it to ${esc(first(p))}'s profile.</p><form id="scf" data-rn="${esc(rn)}">
+ <label class="f" for="sct">What</label><input class="in" id="sct" value="${esc('Catch up with '+first(p))}" required>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="f" for="scd">Date</label><input class="in" id="scd" type="date" value="${ymd(d)}"></div><div><label class="f" for="sch">Time</label><input class="in" id="sch" type="time" value="12:00"></div></div>
+ <label class="f" for="scl">Length</label><select class="in" id="scl"><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option></select>
+ <label class="f" for="scw">Where</label><input class="in" id="scw" value="${esc(p.addr?.fv||'')}" placeholder="Optional">
+ ${p.em?`<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px"><input type="checkbox" id="sci" style="width:20px;height:20px"> Invite ${esc(p.em)} (sends them an email invite)</label>`:''}
+ <div class="row" style="margin-top:16px"><button class="btn">Add to calendar</button><button type="button" class="btn ghost" data-open="${esc(rn)}">Cancel</button></div></form>`)}
 function nextSheet(rn){const p=byRn(rn);const d=new Date(today());d.setDate(d.getDate()+3);const def=p.next?.due||ymd(d);
  open(`<h3 style="margin:0 0 4px;font-size:22px">Next step with ${esc(first(p))}</h3><form id="nxf" data-rn="${esc(rn)}">
  <label class="f" for="nxt">What to do</label><input class="in" id="nxt" value="${esc(p.next?.t||'')}" placeholder="e.g. Send the league sign-up link" required>
@@ -399,6 +462,8 @@ function editSheet(rn){const p=byRn(rn);if(!hasTok()){toast('Sign in with Google
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="f" for="eg">First name</label><input class="in" id="eg" value="${esc(p.gn||(p.named?'':''))}"></div><div><label class="f" for="efn">Last name</label><input class="in" id="efn" value="${esc(p.fn)}"></div></div>
  <label class="f">Phone</label><div id="phl">${phs.map(x=>erow('ph',x)).join('')}</div><button type="button" class="btn ghost sm" data-addrow="ph">+ Add phone</button>
  <label class="f">Email</label><div id="eml">${ems.map(x=>erow('em',x)).join('')}</div><button type="button" class="btn ghost sm" data-addrow="em">+ Add email</button>
+ <label class="f">Address</label><input class="in" id="ast" value="${esc(p.addr?.st||'')}" placeholder="Street" autocomplete="off"><div style="display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:6px;margin-top:6px"><input class="in" id="aci" value="${esc(p.addr?.city||'')}" placeholder="City"><input class="in" id="arg" value="${esc(p.addr?.rg||'')}" placeholder="State"><input class="in" id="apc" value="${esc(p.addr?.pc||'')}" placeholder="ZIP" inputmode="numeric"></div>
+ <select class="in" id="aty" style="margin-top:6px">${['home','work','other'].map(t=>`<option value="${t}" ${t===(p.addr?.t||'home')?'selected':''}>${cap(t)}</option>`).join('')}</select>
  <label class="f">Birthday</label><div style="display:flex;gap:8px"><select class="in" id="bm" style="flex:2"><option value="">Month</option>${[...Array(12)].map((_,i)=>`<option value="${i+1}" ${p.bd&&p.bd.m===i+1?'selected':''}>${new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'})}</option>`).join('')}</select><input class="in" id="bdd" type="number" min="1" max="31" placeholder="Day" value="${p.bd?p.bd.d:''}" style="flex:1"><input class="in" id="byr" type="number" placeholder="Year" value="${p.by||''}" style="flex:1.3"></div>
  <div class="row" style="margin-top:18px"><button class="btn">Save to Google</button><button type="button" class="btn ghost" data-open="${esc(rn)}">Cancel</button></div>
  <div style="margin-top:28px;padding-top:16px;border-top:1px solid var(--line)"><button type="button" class="btn ghost wide" data-del="${esc(rn)}" style="color:var(--claret);border-color:var(--claret)">Delete contact</button></div></form>`)}
@@ -427,7 +492,9 @@ function addSheet(){if(!hasTok()){toast('Sign in with Google first');return}
  <div class="row" style="margin-top:16px"><button class="btn">Save to Google</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form>`)}
 
 /* ---------- events ---------- */
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-fmt]'))e.preventDefault()});
+document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .todo');if(td){const card=td.closest('.ncard');const L=NOTES[prn]||[];const n=L.find(x=>x.id===card.dataset.nid);td.classList.toggle('done');td.querySelector('i').textContent=td.classList.contains('done')?'✓':'';if(n){n.h=clean(card.querySelector('.rich').innerHTML);saveNotes()}return}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.sel){const r=d.sel;if(sel.has(r))sel.delete(r);else sel.add(r);const on=sel.has(r);b.setAttribute('aria-pressed',on);b.querySelector('.ck').textContent=on?'✓':'';updBulk();return}
  if('selmode' in d){selMode=!selMode;if(!selMode)sel.clear();render();updBulk();return}
  if(d.filt){filt=d.filt;render();$('sv').scrollTop=0;return}
@@ -456,6 +523,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   close();render();if(await saveP(p))toast('Saved to Google');render()}
  else if(d.circ){const p=byRn(d.prn);const rn=groups[d.circ];const on=(p.cs||[]).includes(d.circ);b.disabled=true;
   if(await setGroup(p,rn,!on)){p.gs=(p.gs||[]).filter(g=>g!==rn);if(!on)p.gs.push(rn);recalc(p);ls.set('cache',P);toast((on?'Removed from ':'Added to ')+d.circ)}render();profile(p.rn)}
+ else if(d.fmt){const ed=$('ned');ed.focus();if(d.fmt==='todo')document.execCommand('insertHTML',false,'<div class="todo"><i></i><span>&nbsp;</span></div>');else document.execCommand(d.fmt)}
+ else if(d.nsave){const ed=$('ned');if(!ed.textContent.trim()){toast('Write something first');return}const h=clean(ed.innerHTML);const rn=d.nsave;const pin=$('npin').checked;(NOTES[rn]=NOTES[rn]||[]);if(pin)NOTES[rn].forEach(n=>n.pin=false);NOTES[rn].push({id:'n'+Date.now(),d:new Date().toISOString(),h,pin});saveNotes();profile(rn);toast('Note saved')}
+ else if(d.npin){const L=NOTES[d.nrn]||[];const n=L.find(x=>x.id===d.npin);const on=!n.pin;L.forEach(x=>x.pin=false);n.pin=on;saveNotes();profile(d.nrn)}
+ else if(d.ndel){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap to confirm';b.style.color='var(--claret)';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Delete';b.style.color=''}},3000);return}NOTES[d.nrn]=(NOTES[d.nrn]||[]).filter(x=>x.id!==d.ndel);saveNotes();profile(d.nrn);toast('Note deleted')}
+ else if(d.sched){schedSheet(d.sched)}
  else if(d.ptab){ptab=d.ptab;profile(d.prn2)}
  else if(d.nextset){nextSheet(d.nextset)}
  else if(d.nextdone){const p=byRn(d.nextdone);p.log.unshift({d:ymd(today()),k:'Done',x:p.next.t});p.next=null;render();profile(p.rn);if(await saveP(p,'clientData'))toast('Nice — marked done')}
@@ -483,6 +555,12 @@ let tmr;document.addEventListener('input',e=>{const t=e.target;
  else if(t.dataset.notes||t.dataset.hook||t.dataset.how){const p=byRn(t.dataset.notes||t.dataset.hook||t.dataset.how);if(t.dataset.notes)p.notes=t.value;else if(t.dataset.hook)p.hook=t.value;else p.how=t.value;p._dirty=true;ls.set('cache',P)}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.every){const p=byRn(t.dataset.every);p.every=+t.value;render();await saveP(p)}
  else if((t.dataset.notes||t.dataset.hook||t.dataset.how)){const p=byRn(t.dataset.notes||t.dataset.hook||t.dataset.how);if(p._dirty){delete p._dirty;if(await saveP(p))toast('Saved to Google')}}});
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='scf')return;e.preventDefault();const p=byRn(f.dataset.rn);const btn=f.querySelector('button.btn:not(.ghost)');btn.disabled=true;btn.textContent='Adding…';
+ const [y,m,dd]=$('scd').value.split('-').map(Number);const [hh,mi]=($('sch').value||'12:00').split(':').map(Number);const st=new Date(y,m-1,dd,hh,mi);const en=new Date(st.getTime()+(+$('scl').value)*60000);
+ const loc=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}T${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}:00`;const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+ const inv=$('sci')&&$('sci').checked;const ev={summary:$('sct').value.trim(),location:$('scw').value.trim(),description:'Added from Contacts',start:{dateTime:loc(st),timeZone:tz},end:{dateTime:loc(en),timeZone:tz},extendedProperties:{private:{lcrmRn:p.rn}}};if(inv)ev.attendees=[{email:p.em}];
+ try{await api(`${CAL}?sendUpdates=${inv?'all':'none'}`,{method:'POST',body:JSON.stringify(ev)});p.log.unshift({d:ymd(today()),k:'Scheduled',x:ev.summary+' · '+st.toLocaleDateString(undefined,{month:'short',day:'numeric'})});saveP(p,'clientData');delete EV[p.rn];await loadEvents(p);toast(inv?'Added · invite sent':'Added to calendar');profile(p.rn,'calendar')}
+ catch(x){btn.disabled=false;btn.textContent='Add to calendar';if(x.message!=='auth')toast('Could not add: '+x.message.slice(0,50))}});
 document.addEventListener('submit',async e=>{const f=e.target;if(!['nxf','fmf','ncf'].includes(f.id))return;e.preventDefault();const p=byRn(f.dataset.rn);const btn=f.querySelector('button.btn:not(.ghost)');btn.disabled=true;
  if(f.id==='nxf'){p.next={t:$('nxt').value.trim(),due:$('nxd').value||ymd(today())};render();if(await saveP(p,'clientData'))toast('Next step saved');profile(p.rn,'overview')}
  if(f.id==='fmf'){const rel=[...f.querySelectorAll('.er')].map(r=>({person:r.querySelector('[data-fn]').value.trim(),type:r.querySelector('[data-ft]').value})).filter(x=>x.person);
@@ -491,9 +569,9 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!['nxf','fmf','
 document.addEventListener('submit',async e=>{if(e.target.id!=='ef')return;e.preventDefault();const p=byRn(e.target.dataset.rn);
  const rows=k=>[...box.querySelectorAll(`input[data-k=${k}]`)].map(i=>({value:i.value.trim(),type:i.nextElementSibling.value})).filter(x=>x.value);
  const gn=$('eg').value.trim(),fn=$('efn').value.trim(),m=+$('bm').value,dd=+$('bdd').value,yr=+$('byr').value;
- const body={etag:p.etag,names:gn||fn?[{givenName:gn,familyName:fn}]:[],phoneNumbers:rows('ph'),emailAddresses:rows('em'),birthdays:m&&dd?[{date:yr?{year:yr,month:m,day:dd}:{month:m,day:dd}}]:[]};
+ const body={etag:p.etag,names:gn||fn?[{givenName:gn,familyName:fn}]:[],phoneNumbers:rows('ph'),emailAddresses:rows('em'),birthdays:m&&dd?[{date:yr?{year:yr,month:m,day:dd}:{month:m,day:dd}}]:[],addresses:(()=>{const st=$('ast').value.trim(),ci=$('aci').value.trim(),rg=$('arg').value.trim(),pc=$('apc').value.trim();return st||ci||rg||pc?[{streetAddress:st,city:ci,region:rg,postalCode:pc,type:$('aty').value}]:[]})()};
  const btn=e.target.querySelector('button.btn:not(.ghost)');btn.disabled=true;btn.textContent='Saving…';
- try{const r=await api(`${p.rn}:updateContact?updatePersonFields=names,phoneNumbers,emailAddresses,birthdays&personFields=${FIELDS}`,{method:'PATCH',body:JSON.stringify(body)});
+ try{const r=await api(`${p.rn}:updateContact?updatePersonFields=names,phoneNumbers,emailAddresses,birthdays,addresses&personFields=${FIELDS}`,{method:'PATCH',body:JSON.stringify(body)});
   Object.assign(p,norm(r));ls.set('cache',P);render();profile(p.rn);toast('Saved to Google')}
  catch(x){btn.disabled=false;btn.textContent='Save to Google';if(x.message!=='auth')toast(/etag|FAILED_PRECONDITION/i.test(x.message)?'Changed elsewhere — sync and try again':'Could not save: '+x.message.slice(0,50))}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='nf')return;e.preventDefault();const n=$('nn').value.trim();if(!n)return;
