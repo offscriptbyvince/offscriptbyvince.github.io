@@ -41,6 +41,16 @@ h2{font-size:13px;font-weight:700;margin:0;padding:14px 16px 6px;color:var(--mut
 .sw{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
 .sw .bg{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-weight:700;color:#fff;background:var(--teal)}
 .sw .bg.text{background:var(--blue)}
+.sr{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 16px;border:0;border-bottom:1px solid var(--line);background:var(--card);text-align:left}
+.sr[aria-pressed=true]{background:var(--bg)}
+.ck{width:24px;height:24px;flex:none;border:2px solid var(--mute);display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
+.sr[aria-pressed=true] .ck{background:var(--teal);border-color:var(--teal)}
+.tools{display:flex;gap:8px;align-items:center;padding:10px 16px 4px}
+.scrollx{flex:1;display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.scrollx .chip{flex:none}
+.bulk{flex:none;display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);background:var(--bg);flex-wrap:wrap}
+.bulk[hidden]{display:none}.bulk b{flex:1;font-size:14px}
+.danger{background:var(--claret)!important;color:#fff}
+.lbl{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.lbl span{flex:1}
 .fg{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:0;background:var(--card);text-align:left;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .fg.anim{transition:transform .22s ease}
 .av{width:44px;height:44px;flex:none;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;background:var(--c,#6b5f5a);background-size:cover;background-position:center}
@@ -101,6 +111,7 @@ textarea{min-height:80px;resize:vertical}.in{min-height:46px}
   <input class="search" id="q" type="search" placeholder="Search name, notes, circle" aria-label="Search contacts" autocomplete="off">
  </header>
  <div class="scrollv" id="sv"><main id="list" aria-live="polite"></main></div>
+ <div class="bulk" id="bulk" hidden><b id="selc">0 selected</b><button class="btn ghost sm" data-selall>Select all</button><button class="btn ghost sm" data-blabel>Label</button><button class="btn sm danger" data-bdel>Delete</button></div>
  <nav class="tabs" aria-label="Sections">
   <button data-tab="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Focus</button>
   <button data-tab="a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>All</button>
@@ -123,6 +134,8 @@ const REDIRECT=location.origin+location.pathname;
 let cid=ls.get('cid','409664016191-ba9pgrf71prnikbnssrioo9cqnpj092n.apps.googleusercontent.com'.startsWith('__')?'':'409664016191-ba9pgrf71prnikbnssrioo9cqnpj092n.apps.googleusercontent.com');
 let tok=ls.get('tok',null); // {t, exp}
 let P=ls.get('cache',[]), groups=ls.get('groups',{}), synced=ls.get('synced',0);
+let impMsg='';const setProg=t=>{impMsg=t;const e=$('iprog');if(e)e.textContent=t};
+let sel=new Set(),selMode=false,filt='all',lastList=[];
 let tab=ls.get('tab','c'), mode=ls.get('mode','system'), swap=ls.get('swap',false), q='', busy=false;
 
 /* ---------- theme ---------- */
@@ -175,7 +188,7 @@ function norm(x){const meta=(x.clientData||[]).find(c=>c.key==='lcrm');let m={};
  return {rn:x.resourceName,etag:x.etag,n:nm,named:!!x.names?.[0],ph:x.phoneNumbers?.[0]?.value||'',em:x.emailAddresses?.[0]?.value||'',
   c,fav:mem.includes('contactGroups/starred'),bd:b?{m:b.date.month,d:b.date.day}:null,notes:x.biographies?.[0]?.value||'',
   every:m.every||30,last:m.last||null,hook:m.hook||'',log:m.log||[],photo:ph?.url||'',
-  gn:x.names?.[0]?.givenName||'',fn:x.names?.[0]?.familyName||'',by:b?.date?.year||null,
+  gs:mem,gn:x.names?.[0]?.givenName||'',fn:x.names?.[0]?.familyName||'',by:b?.date?.year||null,
   phs:(x.phoneNumbers||[]).map(v=>({v:v.value,t:v.type||'mobile'})),ems:(x.emailAddresses||[]).map(v=>({v:v.value,t:v.type||'home'}))}}
 async function sync(){if(!cid||!hasTok()||busy)return;busy=true;$('sub').textContent='Syncing…';
  try{
@@ -216,10 +229,19 @@ const V={
   if(fav.length)h+=`<h2>Favorites</h2>`+fav.map(p=>row(p,metaLast(p))).join('');
   if(recent.length)h+=`<h2>Recently in touch</h2>`+recent.map(p=>row(p,metaLast(p))).join('');
   return h},
- a(){const ps=P.filter(match);const fv=ps.filter(p=>p.fav);
-  let h=setupBanner()+(fv.length&&!q?`<h2>Favorites</h2><div class="favs">${fv.map(p=>`<button class="fav" data-open="${esc(p.rn)}">${av(p)}${esc(first(p))}</button>`).join('')}</div>`:'');
-  let cur='';ps.slice().sort((a,b)=>a.n.localeCompare(b.n,undefined,{sensitivity:'base'})).forEach(p=>{const l=(p.n[0]||'#').toUpperCase().replace(/[^A-Z]/,'#');if(l!==cur){cur=l;h+=`<div class="letter">${l}</div>`}h+=row(p,esc([p.c,p.ph||p.em].filter(Boolean).join(' · ')))});
-  return h+(ps.length?'':`<p class="empty">${P.length?'No one matches.':'No contacts loaded yet.'}</p>`)},
+ a(){const ps=P.filter(match);const fv=ps.filter(p=>p.fav);const dk=dupKeys();
+  const F=[['all','All',()=>true],['noname','No name',p=>!p.named],['emailonly','Email only',p=>!(p.phs||[]).length&&(p.ems||[]).length],['nophone','No phone',p=>!(p.phs||[]).length],['dups','Duplicates',p=>isDup(p,dk)]]
+   .concat(Object.keys(groups).sort().map(n=>['g:'+groups[n],n,p=>(p.gs||[]).includes(groups[n])]));
+  const f=(F.find(x=>x[0]===filt)||F[0]);let list=ps.filter(f[2]);
+  if(filt==='dups')list.sort((a,b)=>keysOf(a)[0].localeCompare(keysOf(b)[0]));else list.sort((a,b)=>a.n.localeCompare(b.n,undefined,{sensitivity:'base'}));
+  lastList=list.map(p=>p.rn);
+  let h=setupBanner()+`<div class="tools"><div class="scrollx">${F.map(([k,l,fn])=>`<button class="chip" data-filt="${esc(k)}" aria-pressed="${k===filt}">${esc(l)} · ${ps.filter(fn).length}</button>`).join('')}</div><button class="btn ${selMode?'':'ghost '}sm" data-selmode>${selMode?'Done':'Select'}</button></div>`;
+  if(fv.length&&!q&&filt==='all'&&!selMode)h+=`<h2>Favorites</h2><div class="favs">${fv.map(p=>`<button class="fav" data-open="${esc(p.rn)}">${av(p)}${esc(first(p))}</button>`).join('')}</div>`;
+  if(filt==='dups'&&list.length)h+=`<p class="empty" style="padding-top:6px">Contacts that share a phone number or email, listed side by side. Open each to compare, or select the extras and delete them.</p>`;
+  let cur='';list.forEach(p=>{const meta=esc([p.c,p.ph||p.em].filter(Boolean).join(' · '));
+   if(filt!=='dups'){const l=(p.n[0]||'#').toUpperCase().replace(/[^A-Z]/,'#');if(l!==cur){cur=l;h+=`<div class="letter">${l}</div>`}}
+   h+=selMode?`<button class="sr" data-sel="${esc(p.rn)}" aria-pressed="${sel.has(p.rn)}"><span class="ck">${sel.has(p.rn)?'✓':''}</span>${av(p)}<span class="grow"><span style="font-weight:600;display:block">${esc(p.n)}</span><span style="font-size:13px;color:var(--mute)">${meta}</span></span></button>`:row(p,meta)});
+  return h+(list.length?'':`<p class="empty">${P.length?'No one matches.':'No contacts loaded yet.'}</p>`)},
  b(){const ps=P.filter(match);const n={warm:0,cool:0,cold:0,none:0};ps.filter(p=>p.c).forEach(p=>n[heat(p)]++);
   let h=setupBanner()+`<div class="sum"><div><b style="color:var(--teal)">${n.warm}</b><span>Warm</span></div><div><b style="color:var(--amber)">${n.cool}</b><span>Cooling</span></div><div><b style="color:var(--claret)">${n.cold}</b><span>Overdue</span></div><div><b>${n.none}</b><span>Untracked</span></div></div>`;
   CIRCLES.forEach(c=>{const g=ps.filter(p=>p.c===c).sort((a,b)=>(ratio(b)??-1)-(ratio(a)??-1));
@@ -230,15 +252,78 @@ const V={
   <h3>Google account</h3>${hasTok()?`<p>Signed in. ${P.length} contacts · last synced ${synced?new Date(synced).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'never'}.</p><div class="row" style="margin-top:10px"><button class="btn" data-sync>Sync now</button><button class="btn ghost" data-signout>Sign out</button></div>`:`<p>${cid?'Not signed in.':'Add your client ID below, then sign in.'}</p><div class="row" style="margin-top:10px"><button class="btn" data-signin ${cid?'':'disabled'}>Sign in with Google</button></div>`}
   <h3>Appearance</h3>${seg('mode',[['system','System'],['light','Light'],['dark','Dark']],mode)}<p>System follows your phone's light or dark setting.</p>
   <h3>Swipe actions</h3>${seg('swp',[['0','Right calls'],['1','Right texts']],swap?'1':'0')}<p>${swap?'Swipe right to text, left to call.':'Swipe right to call, left to text.'} Tap a contact to open it.</p>
+  <h3>Import &amp; tag</h3><p>Bring in contacts from iCloud, Yahoo or another Google account. Export them as a vCard (.vcf) or CSV file, then pick it here. Each one gets a "From:" label so you always know where it came from.</p>
+  <label class="f" for="isrc">Where it's from</label><select class="in" id="isrc"><option>iCloud</option><option>Yahoo</option><option>Google (other)</option><option>Phone</option></select>
+  <input class="in" id="isrcx" placeholder="…or type another source name" style="margin-top:8px">
+  <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="iskip" checked style="width:20px;height:20px"> Skip anyone already here (same phone, email or name)</label>
+  <input class="in" type="file" id="ifile" accept=".vcf,.csv,text/vcard,text/x-vcard,text/csv" style="margin-top:10px;padding:10px">
+  <div class="row" style="margin-top:10px"><button class="btn" id="ibtn" data-import ${hasTok()?'':'disabled'}>Import</button><button class="btn ghost" data-tagmain ${hasTok()?'':'disabled'}>Label current contacts "From: Gmail"</button></div><p id="iprog" class="sync" style="margin-top:8px">${esc(impMsg)}</p>
   <h3>Install</h3><p>In Safari tap Share → Add to Home Screen. It opens full screen like any app.</p>
   <h3>Google client ID</h3><input class="in" id="cidIn" value="${esc(cid)}" placeholder="xxxx.apps.googleusercontent.com" autocapitalize="off" autocorrect="off"><div class="row" style="margin-top:8px"><button class="btn sm" data-savecid>Save client ID</button></div>
   <p>One-time setup in Google Cloud (console.cloud.google.com):</p>
   <ol><li>Create a project and enable the <b>People API</b>.</li><li>OAuth consent screen: External, add your Gmail as a test user.</li><li>Credentials → Create OAuth client ID → Web application.</li><li>Authorized JavaScript origin: <code>${esc(location.origin)}</code></li><li>Authorized redirect URI: <code>${esc(REDIRECT)}</code></li><li>Paste the client ID above.</li></ol>
   <p>Your contacts go straight between your phone and Google. Nothing is stored on any other server. Notes go in each contact's Notes field; check-in data is saved inside the contact too.</p></div>`}
 };
+const keysOf=p=>[...(p.phs||[]).map(x=>digits(x.v).replace(/\D/g,'').slice(-10)).filter(k=>k.length>=7),...(p.ems||[]).map(x=>x.v.toLowerCase().trim())].concat(['~'+p.n.toLowerCase()]);
+function dupKeys(){const m={};P.forEach(p=>keysOf(p).slice(0,-1).forEach(k=>m[k]=(m[k]||0)+1));return m}
+const isDup=(p,m)=>keysOf(p).slice(0,-1).some(k=>m[k]>1);
+const gname=rn=>Object.keys(groups).find(n=>groups[n]===rn)||'';
+function updBulk(){const b=$('bulk');b.hidden=!(selMode&&tab==='a');$('selc').textContent=sel.size+' selected'}
+const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function ensureGroup(n){if(groups[n])return groups[n];const r=await api('contactGroups',{method:'POST',body:JSON.stringify({contactGroup:{name:n}})});groups[n]=r.resourceName;ls.set('groups',groups);return r.resourceName}
+async function bulkMember(rn,rns,add){for(const c of chunk(rns,900)){await api(`${rn}/members:modify`,{method:'POST',body:JSON.stringify(add?{resourceNamesToAdd:c}:{resourceNamesToRemove:c})});await sleep(300)}
+ rns.forEach(r=>{const p=byRn(r);if(!p)return;p.gs=(p.gs||[]).filter(g=>g!==rn);if(add)p.gs.push(rn);if(rn==='contactGroups/starred')p.fav=add;const c=CIRCLES.find(n=>groups[n]&&p.gs.includes(groups[n]));p.c=c||''});ls.set('cache',P)}
+function labelSheet(){const rns=[...sel];if(!rns.length){toast('Select contacts first');return}
+ const L=[['★ Favorites','contactGroups/starred']].concat(Object.keys(groups).sort().map(n=>[n,groups[n]]));
+ open(`<h3 style="margin:0 0 4px;font-size:22px">Label ${rns.length} contact${rns.length>1?'s':''}</h3><p style="margin:0 0 10px;color:var(--mute);font-size:14px">Labels show up in Google Contacts. Circles are labels too.</p>
+ ${L.map(([n,rn])=>{const k=rns.filter(r=>(byRn(r)?.gs||[]).includes(rn)).length;return `<div class="lbl"><span>${esc(n)} <small style="color:var(--mute)">${k?k+' already':''}</small></span><button class="btn sm" data-ladd="${esc(rn)}">Add</button>${k?`<button class="btn ghost sm" data-lrm="${esc(rn)}">Remove</button>`:''}</div>`}).join('')}
+ <label class="f" for="nlab">New label</label><div style="display:flex;gap:8px"><input class="in" id="nlab" placeholder="e.g. From: Yahoo"><button class="btn" data-lnew>Create &amp; add</button></div>
+ <div class="row" style="margin-top:16px"><button class="btn ghost" data-close>Close</button></div>`)}
+function bdelSheet(){const n=sel.size;if(!n){toast('Select contacts first');return}
+ open(`<h3 style="margin:0 0 8px;font-size:22px">Delete ${n} contact${n>1?'s':''}?</h3><p style="margin:0 0 16px;color:var(--mute)">They'll be removed from Google Contacts and from your iPhone once it syncs. Google keeps deleted contacts in Trash at contacts.google.com for 30 days if you need one back.</p>
+ <div class="row"><button class="btn danger" data-bdelyes>Delete ${n}</button><button class="btn ghost" data-close>Cancel</button></div><p id="bprog" class="sync" style="margin-top:10px"></p>`)}
+/* ---- import ---- */
+function unesc(v){return v.replace(/\\n/gi,'\n').replace(/\\([,;\\])/g,'$1')}
+function parseVcf(t){t=t.replace(/\r?\n[ \t]/g,'');return t.split(/BEGIN:VCARD/i).slice(1).map(c=>{const o={phs:[],ems:[]};
+ c.split(/\r?\n/).forEach(l=>{const i=l.indexOf(':');if(i<0)return;const kk=l.slice(0,i).split(';');const key=kk[0].replace(/^item\d+\./i,'').toUpperCase();const pr=kk.slice(1).join(';').toLowerCase();const v=unesc(l.slice(i+1).trim());if(!v)return;
+  if(key==='FN')o.full=v;else if(key==='N'){const p=v.split(';');o.fn=p[0];o.gn=p[1]}
+  else if(key==='TEL')o.phs.push({value:v,type:/cell|mobile|iphone/.test(pr)?'mobile':/work/.test(pr)?'work':/home/.test(pr)?'home':'other'});
+  else if(key==='EMAIL')o.ems.push({value:v,type:/work/.test(pr)?'work':'home'});
+  else if(key==='BDAY'){const m=v.match(/(\d{4}|--)-?(\d{2})-?(\d{2})/);if(m)o.bd={y:m[1]==='--'||m[1]==='1604'?null:+m[1],m:+m[2],d:+m[3]}}
+  else if(key==='NOTE')o.note=v;else if(key==='ORG')o.org=v.split(';')[0]});return o})}
+function parseCsvRows(t){const R=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);R.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);R.push(row)}return R}
+function parseCsv(t){const R=parseCsvRows(t.replace(/^﻿/,''));const H=(R.shift()||[]).map(h=>h.toLowerCase().trim());
+ return R.map(r=>{const o={phs:[],ems:[]};H.forEach((h,i)=>{const v=(r[i]||'').trim();if(!v)return;
+  if(/type|label/.test(h))return;
+  if(/^first|given/.test(h))o.gn=v;else if(/^last|family|surname/.test(h))o.fn=v;else if(/^(display |full )?name$/.test(h))o.full=v;
+  else if(/phone|mobile|cell/.test(h))v.split(':::').forEach(x=>o.phs.push({value:x.trim(),type:/mobile|cell/.test(h)?'mobile':/work/.test(h)?'work':/home/.test(h)?'home':'other'}));
+  else if(/e-?mail/.test(h))v.split(':::').forEach(x=>o.ems.push({value:x.trim(),type:/work/.test(h)?'work':'home'}));
+  else if(/birth/.test(h)){const m=v.match(/(\d{4})?-?(\d{1,2})[-\/](\d{1,2})/);if(m)o.bd={y:m[1]?+m[1]:null,m:+m[2],d:+m[3]}}
+  else if(/^notes?$/.test(h))o.note=v;else if(/company|organization/.test(h)&&!/title/.test(h))o.org=v});return o})}
+function toPerson(o,grn){const p={memberships:[{contactGroupMembership:{contactGroupResourceName:grn}}]};
+ if(o.gn||o.fn)p.names=[{givenName:o.gn||'',familyName:o.fn||''}];else if(o.full)p.names=[{unstructuredName:o.full}];
+ if(o.phs.length)p.phoneNumbers=o.phs;if(o.ems.length)p.emailAddresses=o.ems;if(o.note)p.biographies=[{value:o.note,contentType:'TEXT_PLAIN'}];if(o.org)p.organizations=[{name:o.org}];
+ if(o.bd&&o.bd.m&&o.bd.d)p.birthdays=[{date:o.bd.y?{year:o.bd.y,month:o.bd.m,day:o.bd.d}:{month:o.bd.m,day:o.bd.d}}];return p}
+async function runImport(){const f=$('ifile').files[0];const prog=$('iprog');if(!f){toast('Choose a file first');return}if(!hasTok()){signIn();return}
+ const src=($('isrcx').value.trim()||$('isrc').value);const tag='From: '+src;setProg('Reading file…');
+ const t=await f.text();let list=(/BEGIN:VCARD/i.test(t)?parseVcf(t):parseCsv(t)).filter(o=>o.full||o.gn||o.fn||o.phs.length||o.ems.length);
+ const ks=o=>[...o.phs.map(x=>x.value.replace(/\D/g,'').slice(-10)).filter(k=>k.length>=7),...o.ems.map(x=>x.value.toLowerCase())];
+ let skipped=0;if($('iskip').checked){const have=new Set(P.flatMap(p=>keysOf(p).slice(0,-1)));list=list.filter(o=>{const k=ks(o);const nameKey=((o.gn||'')+' '+(o.fn||'')).trim().toLowerCase()||(o.full||'').toLowerCase();
+  if(k.some(x=>have.has(x))||(!k.length&&nameKey&&P.some(p=>p.n.toLowerCase()===nameKey))){skipped++;return false}k.forEach(x=>have.add(x));return true})}
+ if(!list.length){setProg(`Nothing new to import (${skipped} already here).`);return}
+ $('ibtn').disabled=true;
+ try{const grn=await ensureGroup(tag);let done=0;
+  for(const c of chunk(list,200)){await api('people:batchCreateContacts',{method:'POST',body:JSON.stringify({contacts:c.map(o=>({contactPerson:toPerson(o,grn)})),readMask:'names'})});done+=c.length;setProg(`Imported ${done} of ${list.length}…`);await sleep(1200)}
+  setProg(`Done: ${done} imported and labeled "${tag}"${skipped?`, ${skipped} skipped as already here`:''}.`);toast('Import complete');busy=false;await sync();
+ }catch(x){if(x.message!=='auth')setProg('Import stopped: '+x.message.slice(0,120))}
+ $('ibtn')&&($('ibtn').disabled=false)}
+async function tagMain(){if(!hasTok()){signIn();return}const prog=$('iprog');const from=Object.keys(groups).filter(n=>n.startsWith('From: ')).map(n=>groups[n]);
+ const rns=P.filter(p=>!(p.gs||[]).some(g=>from.includes(g))).map(p=>p.rn);if(!rns.length){setProg('Everyone already has a "From:" label.');return}
+ try{const g=await ensureGroup('From: Gmail');setProg(`Labeling ${rns.length}…`);await bulkMember(g,rns,true);setProg(`Labeled ${rns.length} contacts "From: Gmail".`);render()}catch(x){if(x.message!=='auth')setProg('Stopped: '+x.message.slice(0,120))}}
 const TT={c:['Focus','Who to reach today'],a:['All contacts',''],b:['Circles',"Who's warm, cooling or overdue"],s:['Settings','']};
 function render(){$('list').innerHTML=V[tab]();document.querySelectorAll('[data-tab]').forEach(b=>b.closest('nav')&&b.setAttribute('aria-current',b.dataset.tab===tab));
- $('ttl').textContent=TT[tab][0];if(!busy)$('sub').textContent=tab==='a'?P.length+' people':TT[tab][1];$('q').hidden=tab==='s'}
+ $('ttl').textContent=TT[tab][0];if(!busy)$('sub').textContent=tab==='a'?P.length+' people':TT[tab][1];$('q').hidden=tab==='s';updBulk()}
 
 /* ---------- swipe ---------- */
 let s=null,dragged=false;const list=$('list');
@@ -257,7 +342,7 @@ const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function profile(rn){const p=byRn(rn);if(!p)return;const bd=bdDays(p);
  open(`<div class="ph">${av(p)}<div><h3>${esc(p.n)}</h3><span style="color:var(--mute);font-size:14px">${esc(p.c||'No circle')} · <span class="dot ${heat(p)}" style="display:inline-block;vertical-align:middle"></span> ${heatTxt(p)}</span></div></div>
  <div class="qa"><button data-call="${esc(rn)}" style="color:var(--teal)" ${p.ph?'':'disabled'}>${svg('call')}Call</button><button data-text="${esc(rn)}" style="color:var(--blue)" ${p.ph?'':'disabled'}>${svg('text')}Text</button>${p.em?`<a href="mailto:${esc(p.em)}">${svg('mail')}Email</a>`:`<button disabled>${svg('mail')}Email</button>`}<button data-logn="${esc(rn)}">${svg('log')}Log</button></div>
- <dl class="kv">${(p.phs&&p.phs.length?p.phs:[{v:p.ph,t:'Phone'}]).map(x=>`<dt>${esc(cap(x.t))}</dt><dd>${x.v?`<a href="tel:${esc(digits(x.v))}" style="color:inherit">${esc(x.v)}</a>`:'—'}</dd>`).join('')}${(p.ems&&p.ems.length?p.ems:[{v:p.em,t:'Email'}]).map(x=>`<dt>${x.t==='Email'?'Email':esc(cap(x.t))+' email'}</dt><dd>${esc(x.v)||'—'}</dd>`).join('')}<dt>Birthday</dt><dd>${p.bd?new Date(2000,p.bd.m-1,p.bd.d).toLocaleDateString(undefined,{month:'long',day:'numeric'})+(bd<=30?' · in '+bd+' days':''):'—'}</dd><dt>Last talked</dt><dd>${esc(ago(daysSince(p.last)))}</dd>
+ <dl class="kv">${(p.phs&&p.phs.length?p.phs:[{v:p.ph,t:'Phone'}]).map(x=>`<dt>${esc(cap(x.t))}</dt><dd>${x.v?`<a href="tel:${esc(digits(x.v))}" style="color:inherit">${esc(x.v)}</a>`:'—'}</dd>`).join('')}${(p.ems&&p.ems.length?p.ems:[{v:p.em,t:'Email'}]).map(x=>`<dt>${x.t==='Email'?'Email':esc(cap(x.t))+' email'}</dt><dd>${esc(x.v)||'—'}</dd>`).join('')}<dt>Birthday</dt><dd>${p.bd?new Date(2000,p.bd.m-1,p.bd.d).toLocaleDateString(undefined,{month:'long',day:'numeric'})+(bd<=30?' · in '+bd+' days':''):'—'}</dd>${(p.gs||[]).filter(g=>gname(g)).length?`<dt>Labels</dt><dd>${(p.gs||[]).map(gname).filter(Boolean).map(esc).join(', ')}</dd>`:''}<dt>Last talked</dt><dd>${esc(ago(daysSince(p.last)))}</dd>
  <dt>Check in</dt><dd><select class="in" data-every="${esc(rn)}" aria-label="Check-in cadence">${[7,14,21,30,60,90,180].map(n=>`<option value="${n}" ${n===p.every?'selected':''}>Every ${n} days</option>`).join('')}</select></dd></dl>
  <label class="f" for="hk">Ask about next time</label><input class="in" id="hk" data-hook="${esc(rn)}" value="${esc(p.hook)}" placeholder="e.g. the new job">
  <label class="f" for="nt">Notes</label><textarea id="nt" data-notes="${esc(rn)}">${esc(p.notes)}</textarea>
@@ -302,8 +387,22 @@ function addSheet(){if(!hasTok()){toast('Sign in with Google first');return}
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.sel){const r=d.sel;if(sel.has(r))sel.delete(r);else sel.add(r);const on=sel.has(r);b.setAttribute('aria-pressed',on);b.querySelector('.ck').textContent=on?'✓':'';updBulk();return}
+ if('selmode' in d){selMode=!selMode;if(!selMode)sel.clear();render();updBulk();return}
+ if(d.filt){filt=d.filt;render();$('sv').scrollTop=0;return}
+ if('selall' in d){const all=lastList.every(r=>sel.has(r));lastList.forEach(r=>all?sel.delete(r):sel.add(r));render();updBulk();return}
+ if('blabel' in d){labelSheet();return}
+ if('bdel' in d){bdelSheet();return}
+ if(d.ladd||d.lrm){const rn=d.ladd||d.lrm;b.disabled=true;try{await bulkMember(rn,[...sel],!!d.ladd);toast((d.ladd?'Added to ':'Removed from ')+(gname(rn)||'Favorites'));render();labelSheet()}catch(x){b.disabled=false;if(x.message!=='auth')toast('Could not update label')}return}
+ if('lnew' in d){const n=$('nlab').value.trim();if(!n)return;b.disabled=true;try{const rn=await ensureGroup(n);await bulkMember(rn,[...sel],true);toast('Added to '+n);render();labelSheet()}catch(x){b.disabled=false;if(x.message!=='auth')toast('Could not create label')}return}
+ if('bdelyes' in d){const rns=[...sel];b.disabled=true;const pr=$('bprog');let done=0;
+  try{for(const c of chunk(rns,450)){await api('people:batchDeleteContacts',{method:'POST',body:JSON.stringify({resourceNames:c})});done+=c.length;pr.textContent=`Deleted ${done} of ${rns.length}…`;await sleep(800)}
+   const gone=new Set(rns);P=P.filter(p=>!gone.has(p.rn));sel.clear();ls.set('cache',P);close();render();updBulk();toast(`Deleted ${done} contacts`)}
+  catch(x){const gone=new Set(rns.slice(0,done));P=P.filter(p=>!gone.has(p.rn));gone.forEach(r=>sel.delete(r));ls.set('cache',P);render();updBulk();if(x.message!=='auth')pr.textContent='Stopped after '+done+': '+x.message.slice(0,80)}return}
+ if('import' in d){runImport();return}
+ if('tagmain' in d){tagMain();return}
  if(b.classList.contains('fg')){if(dragged){dragged=false;return}profile(d.rn);return}
- if(d.tab){tab=d.tab;ls.set('tab',tab);close();render();$('sv').scrollTop=0}
+ if(d.tab){if(d.tab!=='a'){selMode=false;sel.clear()}tab=d.tab;ls.set('tab',tab);close();render();$('sv').scrollTop=0}
  else if(d.open){profile(d.open)}
  else if(d.call){close();doCall(d.call)}
  else if(d.text){doText(d.text)}
