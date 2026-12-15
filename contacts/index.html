@@ -120,7 +120,7 @@ const CIRCLES=['Family','Church','Work','Friends'];
 const CCOL={Family:'#990f3d',Church:'#6a3fb0',Work:'#0d7680',Friends:'#a86200'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const REDIRECT=location.origin+location.pathname;
-let cid=ls.get('cid','__CLIENT_ID__'.startsWith('__')?'':'__CLIENT_ID__');
+let cid=ls.get('cid','409664016191-ba9pgrf71prnikbnssrioo9cqnpj092n.apps.googleusercontent.com'.startsWith('__')?'':'409664016191-ba9pgrf71prnikbnssrioo9cqnpj092n.apps.googleusercontent.com');
 let tok=ls.get('tok',null); // {t, exp}
 let P=ls.get('cache',[]), groups=ls.get('groups',{}), synced=ls.get('synced',0);
 let tab=ls.get('tab','c'), mode=ls.get('mode','system'), swap=ls.get('swap',false), q='', busy=false;
