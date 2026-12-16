@@ -226,6 +226,7 @@ nav.tabs{background:var(--card)}nav.tabs button[aria-current=true]{color:var(--h
 .actlist{display:flex;flex-direction:column;gap:2px;margin-top:10px}.actlist button,.actlist a{display:flex;align-items:center;gap:12px;padding:13px 6px;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;text-align:left;border-bottom:1px solid var(--line);text-decoration:none}.actlist .dn{color:#c0392b}
 .phedit{display:flex;align-items:center;gap:14px;margin:12px 0 4px}.bigav .av{width:72px;height:72px;font-size:26px}
 .addmiss .vl{color:var(--teal);font-weight:600}.addmiss .fi{font-weight:700;color:var(--teal)}
+.toptap{position:fixed;left:0;right:0;top:0;height:max(env(safe-area-inset-top),14px);z-index:40}
 /* settings: manage circles */
 .mcl{margin-top:8px}.mc{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.mc:first-child{border-top:0}
 .mn{flex:1}.mn b{display:block;font-size:15px;font-weight:600;color:var(--ink)}.mn small{font-size:12px;color:var(--mute)}
@@ -261,6 +262,7 @@ nav.tabs{background:var(--card)}nav.tabs button[aria-current=true]{color:var(--h
  </nav>
 </div>
 <div class="azi" id="azi" hidden></div><div class="azb" id="azb"></div>
+<div class="toptap" id="toptap" aria-hidden="true"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Contact"><div class="box" id="box"></div></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -871,6 +873,10 @@ function openApp(app,web){let gone=false;const v=()=>{if(document.hidden)gone=tr
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-gm],a[data-gmto]');if(!a||!isIOS)return;e.preventDefault();
  if(a.dataset.gm){location.href=a.href;return}else openApp('googlegmail://co?to='+encodeURIComponent(a.dataset.gmto),'mailto:'+a.dataset.gmto)},true);
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('#fml [data-fn]')){const sp=e.target.closest('.er').querySelector('[data-lk]');if(sp)sp.innerHTML=lkTxt(e.target.value)}});
+/* tap the top of the screen to scroll up */
+function toTop(){const sh=$('sheet');const el=sh&&sh.classList.contains('open')?$('box'):$('sv');if(el)el.scrollTo({top:0,behavior:'smooth'})}
+$('toptap').addEventListener('click',toTop);
+document.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea,label,[data-open],.chip'))return;if(e.target.closest('header .top')||e.target.closest('#box .stick')||e.target.closest('#box .ptop'))toTop()});
 let tmr;document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.ccol){const i=+t.dataset.slot;customs[i].c[t.dataset.ccol]=t.value;ls.set('customs',customs);applyTheme();const v=$('cv-'+t.dataset.ccol);if(v)v.textContent=t.value;return}
  if(t.dataset.cname!=null){const i=+t.dataset.cname;customs[i].name=t.value||('Custom '+(i+1));ls.set('customs',customs);return}
