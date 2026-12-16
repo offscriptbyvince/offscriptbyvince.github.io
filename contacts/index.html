@@ -522,7 +522,7 @@ async function tagMain(){if(!hasTok()){signIn();return}const prog=$('iprog');con
  try{const g=await ensureGroup('From: Gmail');setProg(`Labeling ${rns.length}…`);await bulkMember(g,rns,true);setProg(`Labeled ${rns.length} contacts "From: Gmail".`);render()}catch(x){if(x.message!=='auth')setProg('Stopped: '+x.message.slice(0,120))}}
 const TT={c:['Focus','Who to reach today'],a:['All contacts',''],b:['Circles',"Who's warm, cooling or overdue"],s:['Settings','']};
 function azi(){const z=$('azi');if(!z)return;const on=tab==='a'&&!selMode&&filt!=='dups'&&P.length>20;z.hidden=!on;if(on&&!z.innerHTML)z.innerHTML='ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(c=>`<span data-l="${c}">${c}</span>`).join('')}
-function render(){$('list').innerHTML=V[tab]();document.querySelectorAll('[data-tab]').forEach(b=>b.closest('nav')&&b.setAttribute('aria-current',b.dataset.tab===tab));
+function render(){const _sx=document.querySelector('.tools .scrollx');const _x0=_sx?_sx.scrollLeft:0;$('list').innerHTML=V[tab]();keepChip(_x0);document.querySelectorAll('[data-tab]').forEach(b=>b.closest('nav')&&b.setAttribute('aria-current',b.dataset.tab===tab));
  $('ttl').textContent=TT[tab][0];if(!busy)$('sub').textContent=tab==='a'?(allMine?P.filter(p=>(p.cs||[]).length).length+' in your circles':P.length+' people'):tab==='a'?P.length+' people':TT[tab][1];$('sbox').hidden=tab==='s';$('qx').hidden=!$('q').value;updBulk();azi();$('addBtn').hidden=tab==='s'||selMode}
 
 /* ---------- A–Z index ---------- */
@@ -747,6 +747,7 @@ function logSheet(rn,k){const p=byRn(rn);
  <label class="f" for="lg">Quick note</label><input class="in" id="lg" placeholder="What did you talk about?">
  <label class="f" for="hk2">Ask about next time</label><input class="in" id="hk2" value="${esc(p.hook)}" placeholder="e.g. the new job">
  <div class="row" style="margin-top:16px"><button class="btn" data-save="${esc(rn)}" data-k="${k}">Save</button><button class="btn ghost" data-close>Skip</button></div>`)}
+function keepChip(x0){const sx=document.querySelector('.tools .scrollx');if(!sx)return;sx.scrollLeft=x0||0;const c=sx.querySelector('.chip[aria-pressed="true"]');if(!c)return;const l=c.offsetLeft-sx.offsetLeft,r=l+c.offsetWidth;if(l<sx.scrollLeft+8||r>sx.scrollLeft+sx.clientWidth-8)sx.scrollLeft=Math.max(0,l-(sx.clientWidth-c.offsetWidth)/2)}
 function actSheet(rn){const p=byRn(rn);if(!p)return;if(selMode)return;
  const it=(attr,ic,l,cls='')=>`<button ${attr} class="${cls}"><span style="width:22px;text-align:center">${ic}</span>${l}</button>`;
  open(`<div style="display:flex;align-items:center;gap:12px">${av(p)}<h3 style="margin:0;font-size:20px">${esc(p.n)}</h3></div><div class="actlist">
@@ -780,7 +781,7 @@ document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .t
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.sel){const r=d.sel;if(sel.has(r))sel.delete(r);else sel.add(r);const on=sel.has(r);b.setAttribute('aria-pressed',on);b.querySelector('.ck').textContent=on?'✓':'';updBulk();return}
  if('selmode' in d){selMode=!selMode;if(!selMode)sel.clear();render();updBulk();return}
- if(d.filt){filt=d.filt;render();$('sv').scrollTop=0;return}
+ if(d.filt){const sx=document.querySelector('.tools .scrollx');const x0=sx?sx.scrollLeft:0;filt=d.filt;render();$('sv').scrollTop=0;keepChip(x0);return}
  if('selall' in d){const all=lastList.every(r=>sel.has(r));lastList.forEach(r=>all?sel.delete(r):sel.add(r));render();updBulk();return}
  if('blabel' in d){labelSheet();return}
  if('bdel' in d){bdelSheet();return}
