@@ -227,6 +227,8 @@ nav.tabs{background:var(--card)}nav.tabs button[aria-current=true]{color:var(--h
 .phedit{display:flex;align-items:center;gap:14px;margin:12px 0 4px}.bigav .av{width:72px;height:72px;font-size:26px}
 .addmiss .vl{color:var(--teal);font-weight:600}.addmiss .fi{font-weight:700;color:var(--teal)}
 .toptap{position:fixed;left:0;right:0;top:0;height:max(env(safe-area-inset-top),14px);z-index:40}
+.h2b{display:flex;align-items:center;justify-content:space-between}.h2b button{border:0;background:none;color:var(--teal);font:inherit;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;padding:4px 0}
+.ford{list-style:none;margin:10px 0 0;padding:0}.ford li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);background:var(--card);touch-action:pan-y}.ford li.drag{position:relative;z-index:3;box-shadow:0 6px 18px rgb(0 0 0/.25)}.ford .av{width:34px;height:34px;font-size:13px}.ford .nm{flex:1;font-weight:600}.ford .hd{touch-action:none;cursor:grab;padding:8px 10px;color:var(--mute);font-size:20px;line-height:1}.ford .mv{border:1px solid var(--line);background:none;color:var(--ink);width:34px;height:34px;font-size:15px}
 /* settings: manage circles */
 .mcl{margin-top:8px}.mc{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.mc:first-child{border-top:0}
 .mn{flex:1}.mn b{display:block;font-size:15px;font-weight:600;color:var(--ink)}.mn small{font-size:12px;color:var(--mute)}
@@ -402,17 +404,17 @@ const setupBanner=()=>!cid?`<div class="banner"><b>Connect Google Contacts</b>On
 const V={
  c(){const ps=P.filter(match);const due=ps.filter(p=>(ratio(p)??0)>=.9&&!(p.snooze&&p.snooze>ymd(today()))).sort((a,b)=>ratio(b)-ratio(a));
   const bds=ps.map(p=>[p,bdDays(p)]).filter(([,d])=>d!=null&&d<=30).sort((a,b)=>a[1]-b[1]);
-  const fav=ps.filter(p=>p.fav);const recent=ps.filter(p=>p.last).sort((a,b)=>b.last.localeCompare(a.last)).slice(0,25);
+  const fav=favSort(ps.filter(p=>p.fav));const recent=ps.filter(p=>p.last).sort((a,b)=>b.last.localeCompare(a.last)).slice(0,25);
   let h=setupBanner();const nx=ps.filter(p=>dueIn(p)!=null&&dueIn(p)<=7).sort((a,b)=>dueIn(a)-dueIn(b));
   if(nx.length)h+=`<h2>Next steps · ${nx.length}</h2>`+nx.map(p=>row(p,`<span class="${dueIn(p)<0?'over':''}">${dueTxt(dueIn(p))}</span> · ${esc(p.next.t)}`)).join('');
   h+=`<h2>Reach out today · ${due.length}</h2>`+(due.length?`<div class="cards">${due.map(p=>`<div class="rc"><div class="hd">${av(p)}<div><b>${esc(p.n)}</b><div class="why">${esc(ago(daysSince(p.last)))} · every ${p.every}d</div></div></div><p>${esc(drafts(p)[0].t)}</p><div class="row"><button class="btn blue sm" data-text="${esc(p.rn)}">Text</button><button class="btn sm" data-call="${esc(p.rn)}">Call</button><button class="btn ghost sm" data-open="${esc(p.rn)}">Open</button></div></div>`).join('')}</div>`:`<p class="empty">${P.some(p=>p.last)?'All caught up. 🙌':'Nobody due yet. Calls and texts you log here start the tracking.'}</p>`);
   let ans=ps.map(p=>[p,annDays(p)]).filter(([,d])=>d!=null&&d<=30).sort((a,b)=>a[1]-b[1]);{const inl=new Set(ans.map(([p])=>p.rn));ans=ans.filter(([p])=>{const a=annOf(p);return !(a.from&&inl.has(a.from))})}
   if(bds.length)h+=`<h2>Birthdays soon</h2>`+bds.map(([p,d])=>row(p,`🎂 ${d===0?'Today':'In '+d+' day'+(d>1?'s':'')+' · '+fmt(new Date(Date.now()+d*864e5))}`)).join('');
   if(ans.length)h+=`<h2>Anniversaries soon</h2>`+ans.map(([p,d])=>{const a=annOf(p);const yrs=a.y?(new Date(Date.now()+d*864e5).getFullYear()-a.y):0;const sp=(p.fam||[]).filter(f=>['spouse','partner','domesticpartner'].includes(f.t)).map(f=>famLink(p,f)).find(r=>r&&annOf(r)&&annDays(r)===d);return row(p,`💍 ${sp?'With '+esc(first(sp))+' · ':''}${d===0?'Today':'In '+d+' day'+(d>1?'s':'')+' · '+fmt(new Date(Date.now()+d*864e5))}${yrs>0?' · '+yrs+' yrs':''}`)}).join('');
-  if(fav.length)h+=`<h2>Favorites</h2>`+fav.map(p=>row(p,metaLast(p))).join('');
+  if(fav.length)h+=`<h2 class="h2b">Favorites${fav.length>1?'<button data-favord>Reorder</button>':''}</h2>`+fav.map(p=>row(p,metaLast(p))).join('');
   if(recent.length)h+=`<h2>Recently in touch</h2>`+recent.map(p=>row(p,metaLast(p))).join('');
   return h},
- a(){const ps=P.filter(match);const fv=ps.filter(p=>p.fav);const dk=dupKeys();
+ a(){const ps=P.filter(match);const fv=favSort(ps.filter(p=>p.fav));const dk=dupKeys();
   const mine=p=>(p.cs||[]).length>0;
   const F=[['all',allMine?'My circles':'All',allMine?mine:()=>true],['noname','No name',p=>!p.named],['emailonly','Email only',p=>!(p.phs||[]).length&&(p.ems||[]).length],['nophone','No phone',p=>!(p.phs||[]).length],['dups','Duplicates',p=>isDup(p,dk)]]
    .concat(Object.keys(groups).filter(n=>n.startsWith('From: ')||!isHidC(n)).sort().map(n=>['g:'+groups[n],n,p=>(p.gs||[]).includes(groups[n])]));
@@ -421,7 +423,7 @@ const V={
   lastList=list.map(p=>p.rn);
   let h=setupBanner()+`<div class="tools"><div class="scrollx">${F.map(([k,l,fn])=>[k,l,ps.filter(fn).length]).filter(([k,,n])=>n>0||k==='all'||k===filt).map(([k,l,n])=>`<button class="chip" data-filt="${esc(k)}" aria-pressed="${k===filt}">${esc(l)} · ${n}</button>`).join('')}</div><button class="btn ${selMode?'':'ghost '}sm" data-selmode>${selMode?'Done':'Select'}</button></div>`;
   if(!selMode)h+=`<div class="showseg">${seg('allmine',[['0','Show everyone · '+ps.length],['1','Show circles · '+ps.filter(mine).length]],allMine?'1':'0')}</div>`;
-  if(fv.length&&!q&&filt==='all'&&!selMode)h+=`<h2>Favorites</h2><div class="favs">${fv.map(p=>`<button class="fav" data-open="${esc(p.rn)}">${av(p)}${esc(first(p))}</button>`).join('')}</div>`;
+  if(fv.length&&!q&&filt==='all'&&!selMode)h+=`<h2 class="h2b">Favorites${fv.length>1?'<button data-favord>Reorder</button>':''}</h2><div class="favs">${fv.map(p=>`<button class="fav" data-open="${esc(p.rn)}">${av(p)}${esc(first(p))}</button>`).join('')}</div>`;
   if(filt==='dups'&&list.length)h+=`<p class="empty" style="padding-top:6px">Contacts that share a phone number or email, listed side by side. Open each to compare, or select the extras and delete them.</p>`;
   let cur='';list.forEach(p=>{const meta=esc([p.c,p.ph||p.em].filter(Boolean).join(' · '));
    if(filt!=='dups'){const l=(p.n[0]||'#').toUpperCase().replace(/[^A-Z]/,'#');if(l!==cur){cur=l;h+=`<div class="letter" id="L-${l}">${l}</div>`}}
@@ -556,12 +558,13 @@ box.addEventListener('scroll',onPScroll,{passive:true});const close=()=>sheet.cl
 const ico={call:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',text:'<path d="M4 4h16v12H8l-4 4z"/>',mail:'<path d="M3 5h18v14H3z"/><path d="m3 6 9 7 9-7"/>',log:'<path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',folder:'<path d="M3 6h6l2 2h10v11H3z"/><path d="M15 13h4M17 11v4"/>',mute:'<path d="M18 8a6 6 0 0 0-11-3M6 8c0 7-3 9-3 9h13M13.7 21a2 2 0 0 1-3.4 0M3 3l18 18"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',back:'<path d="m15 18-6-6 6-6"/>',msg:'<path d="M4 5h16v11H9l-5 4z"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',star:'<path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.7l6.2-.9z"/>',ring:'<circle cx="12" cy="14" r="6"/><path d="m9 4 3 3 3-3"/>',cal2:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',cake:'<path d="M4 21h16v-8H4zM4 16h16M12 13V9M12 5v.01"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ico[k]}</svg>`;
 /* ---- Drive notes (private app folder) ---- */
-let NOTES=ls.get('notes',{}),nfid=ls.get('nfid',null),EV={};
+let NOTES=ls.get('notes',{}),nfid=ls.get('nfid',null),EV={},FORD=ls.get('ford',[]);
+const favSort=a=>a.slice().sort((x,y)=>{const i=FORD.indexOf(x.rn),j=FORD.indexOf(y.rn);return (i<0?1e9:i)-(j<0?1e9:j)||x.n.localeCompare(y.n)});
 const DRV='https://www.googleapis.com/drive/v3/files',UPL='https://www.googleapis.com/upload/drive/v3/files';
 async function loadNotes(){if(!hasD())return;try{const r=await api(`${DRV}?spaces=appDataFolder&q=${encodeURIComponent("name='lcrm-notes.json'")}&fields=files(id)`);
- if(r.files&&r.files[0]){nfid=r.files[0].id;ls.set('nfid',nfid);const j=await api(`${DRV}/${nfid}?alt=media`);NOTES=j.notes||{};ls.set('notes',NOTES)}}catch(e){if(e.message!=='auth')toast('Notes didn’t load')}}
+ if(r.files&&r.files[0]){nfid=r.files[0].id;ls.set('nfid',nfid);const j=await api(`${DRV}/${nfid}?alt=media`);NOTES=j.notes||{};ls.set('notes',NOTES);if(Array.isArray(j.favOrder)){FORD=j.favOrder;ls.set('ford',FORD);render()}}}catch(e){if(e.message!=='auth')toast('Notes didn’t load')}}
 let ntm;function saveNotes(){ls.set('notes',NOTES);clearTimeout(ntm);ntm=setTimeout(pushNotes,700)}
-async function pushNotes(){if(!hasD())return;const data=JSON.stringify({v:1,notes:NOTES});try{
+async function pushNotes(){if(!hasD())return;const data=JSON.stringify({v:1,notes:NOTES,favOrder:FORD});try{
  if(!nfid){const bd='lcrm'+Date.now();const body=`--${bd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:'lcrm-notes.json',parents:['appDataFolder']})}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${data}\r\n--${bd}--`;
   const r=await api(`${UPL}?uploadType=multipart`,{method:'POST',body,ct:'multipart/related; boundary='+bd});nfid=r.id;ls.set('nfid',nfid)}
  else await api(`${UPL}/${nfid}?uploadType=media`,{method:'PATCH',body:data})}catch(e){if(e.message!=='auth')toast('Couldn’t save notes to Drive')}}
@@ -750,6 +753,15 @@ function logSheet(rn,k){const p=byRn(rn);
  <label class="f" for="hk2">Ask about next time</label><input class="in" id="hk2" value="${esc(p.hook)}" placeholder="e.g. the new job">
  <div class="row" style="margin-top:16px"><button class="btn" data-save="${esc(rn)}" data-k="${k}">Save</button><button class="btn ghost" data-close>Skip</button></div>`)}
 function keepChip(x0){const sx=document.querySelector('.tools .scrollx');if(!sx)return;sx.scrollLeft=x0||0;const c=sx.querySelector('.chip[aria-pressed="true"]');if(!c)return;const l=c.offsetLeft-sx.offsetLeft,r=l+c.offsetWidth;if(l<sx.scrollLeft+8||r>sx.scrollLeft+sx.clientWidth-8)sx.scrollLeft=Math.max(0,l-(sx.clientWidth-c.offsetWidth)/2)}
+function favOrderSheet(){const list=favSort(P.filter(p=>p.fav));
+ const li=p=>`<li data-frn="${esc(p.rn)}"><span class="hd" aria-label="Drag">≡</span>${av(p)}<span class="nm">${esc(p.n)}</span><button type="button" class="mv" data-fup aria-label="Move up">▲</button><button type="button" class="mv" data-fdn aria-label="Move down">▼</button></li>`;
+ open(`<h3 style="margin:0;font-size:22px">Reorder favorites</h3><p style="margin:4px 0 0;color:var(--mute);font-size:13px">Drag ≡ or use the arrows. This order shows on Focus and All.</p><ul class="ford" id="ford">${list.map(li).join('')}</ul><div class="row" style="margin-top:14px"><button class="btn" type="button" data-fsave>Done</button><button class="btn ghost" type="button" data-close>Cancel</button></div>`);
+ const ul=$('ford');let dg=null;
+ ul.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();const it=h.closest('li');dg={it,y:e.clientY};it.classList.add('drag');h.setPointerCapture(e.pointerId)});
+ ul.addEventListener('pointermove',e=>{if(!dg)return;const dy=e.clientY-dg.y;dg.it.style.transform=`translateY(${dy}px)`;const H=dg.it.offsetHeight;
+  if(dy>H*.6&&dg.it.nextElementSibling){ul.insertBefore(dg.it.nextElementSibling,dg.it);dg.y+=H;dg.it.style.transform=`translateY(${e.clientY-dg.y}px)`}
+  else if(dy<-H*.6&&dg.it.previousElementSibling){ul.insertBefore(dg.it,dg.it.previousElementSibling);dg.y-=H;dg.it.style.transform=`translateY(${e.clientY-dg.y}px)`}});
+ const end=()=>{if(!dg)return;dg.it.classList.remove('drag');dg.it.style.transform='';dg=null};ul.addEventListener('pointerup',end);ul.addEventListener('pointercancel',end)}
 function actSheet(rn){const p=byRn(rn);if(!p)return;if(selMode)return;
  const it=(attr,ic,l,cls='')=>`<button ${attr} class="${cls}"><span style="width:22px;text-align:center">${ic}</span>${l}</button>`;
  open(`<div style="display:flex;align-items:center;gap:12px">${av(p)}<h3 style="margin:0;font-size:20px">${esc(p.n)}</h3></div><div class="actlist">
@@ -796,6 +808,9 @@ document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .t
  if('import' in d){runImport();return}
  if('tagmain' in d){tagMain();return}
  if(b.classList.contains('fg')){if(rowLpFired){rowLpFired=false;return}if(dragged){dragged=false;return}if(openFg){closeFg();return}profile(d.rn);return}
+ if('favord' in d){favOrderSheet();return}
+ if('fup' in d||'fdn' in d){const li=b.closest('li');if('fup' in d&&li.previousElementSibling)li.parentNode.insertBefore(li,li.previousElementSibling);else if('fdn' in d&&li.nextElementSibling)li.parentNode.insertBefore(li.nextElementSibling,li);return}
+ if('fsave' in d){FORD=[...document.querySelectorAll('#ford li')].map(x=>x.dataset.frn);ls.set('ford',FORD);saveNotes();close();render();toast('Favorites order saved');return}
  if('phup' in d){$('phfile').click();return}
  if(d.phclr){setPhoto(byRn(d.phclr),null);return}
  if(d.actc){close();doCall(d.actc);return}
