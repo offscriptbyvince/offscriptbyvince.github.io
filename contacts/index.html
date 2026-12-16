@@ -268,7 +268,7 @@ let cid=ls.get('cid','409664016191-ba9pgrf71prnikbnssrioo9cqnpj092n.apps.googleu
 let tok=ls.get('tok',null); // {t, exp}
 let P=ls.get('cache',[]), groups=ls.get('groups',{}), synced=ls.get('synced',0);
 let impMsg='';const setProg=t=>{impMsg=t;const e=$('iprog');if(e)e.textContent=t};
-let play=ls.get('play','c'),allMine=ls.get('allmine',false);
+let txm=ls.get('txm','direct'),play=ls.get('play','c'),allMine=ls.get('allmine',false);
 let sel=new Set(),selMode=false,filt='all',lastList=[];
 let tab=ls.get('tab','c'), mode=ls.get('mode','system'), swap=false,lsw=ls.get('lswipe','actions'), q='', busy=false;
 
@@ -419,6 +419,7 @@ const V={
   ${hasTok()?`<button class="chip addc" data-cnew style="margin-top:10px">+ New circle</button>`:''}</div>
   <h3>All tab shows</h3>${seg('allmine',[['0','Everyone'],['1','My circles']],allMine?'1':'0')}<p>${allMine?'Only people in at least one visible circle. Hidden circles don’t count. Cleanup filters (No name, Email only, Duplicates) still look at everyone.':'Every contact in your Google account.'}</p>
   <h3>Contact layout</h3>${seg('play',[['c','Big headers'],['b','Icon bar']],play)}<p>${play==='b'?'Six icons across the top of each contact; tap one to switch sections.':'Each section is a large heading you tap to open. Overview starts open.'}</p>
+  <h3>Text button</h3>${seg('txm',[['direct','Open Messages'],['suggest','Show suggestions']],txm)}<p>${txm==='direct'?'Text opens iMessage right away.':'Text shows suggested messages first, then opens iMessage.'}</p>
   <h3>Swipe left</h3>${seg('lsw',[['actions','Actions'],['text','Text']],lsw)}<p>${lsw==='actions'?'Swipe left to show Circles, Snooze and Delete. Swipe right to call.':'Swipe left to text, right to call.'} Tap a contact to open it.</p>
   <h3>Import &amp; tag</h3><p>Bring in contacts from iCloud, Yahoo or another Google account. Export them as a vCard (.vcf) or CSV file, then pick it here. Each one gets a "From:" label so you always know where it came from.</p>
   <label class="f" for="isrc">Where it's from</label><select class="in" id="isrc"><option>iCloud</option><option>Yahoo</option><option>Google (other)</option><option>Phone</option></select>
@@ -676,7 +677,8 @@ function delSheet(rn){const p=byRn(rn);
  open(`<h3 style="margin:0 0 8px;font-size:22px">Delete ${esc(p.n)}?</h3><p style="margin:0 0 16px;color:var(--mute)">This removes them from Google Contacts and from your iPhone once it syncs. It can't be undone here. Google keeps deleted contacts for 30 days under Trash at contacts.google.com.</p>
  <div class="row"><button class="btn" data-delyes="${esc(rn)}" style="background:var(--claret)">Delete</button><button class="btn ghost" data-edit="${esc(rn)}">Cancel</button></div>`)}
 function doCall(rn){const p=byRn(rn);if(!p?.ph){toast('No phone number');return}location.href='tel:'+digits(p.ph);setTimeout(()=>logSheet(rn,'Call'),1200)}
-function doText(rn){const p=byRn(rn);if(!p?.ph){toast('No phone number');return}const d=drafts(p);
+function doText(rn){const p=byRn(rn);if(!p?.ph){toast('No phone number');return}
+ if(txm==='direct'){close();location.href='sms:'+digits(p.ph);setTimeout(()=>logSheet(rn,'Text'),1200);return}const d=drafts(p);
  open(`<div class="ph">${av(p)}<div><h3>Text ${esc(first(p))}</h3><span style="color:var(--mute);font-size:14px">${esc(p.ph)}</span></div></div>
  <label class="f">Suggested — tap to use</label>${d.map((x,i)=>`<button class="draft" data-dr="${i}" data-drn="${esc(rn)}"><small>${esc(x.w)}</small>${esc(x.t)}</button>`).join('')}
  <label class="f" for="msg">Message</label><textarea id="msg">${esc(d[0].t)}</textarea>
@@ -755,6 +757,7 @@ document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .t
  else if(d.ncc){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on)}
  else if(d.hidc){const n=d.hidc;const cur=circleNames(true).filter(isHidC);hidC=cur.includes(n)?cur.filter(x=>x!==n):cur.concat(n);ls.set('hidc',hidC);P.forEach(recalc);render()}
  else if(d.allmine!=null&&d.allmine!==''){allMine=d.allmine==='1';ls.set('allmine',allMine);if(tab==='a')filt='all';render();toast(allMine?'All tab: my circles only':'All tab: everyone')}
+ else if(d.txm){txm=d.txm;ls.set('txm',txm);render()}
  else if(d.theme){theme=d.theme;ls.set('theme',theme);applyTheme();render()}
  else if(d.newslot!=null&&d.newslot!==''){const i=+d.newslot;customs[i]={name:'Custom '+(i+1),c:curColors()};ls.set('customs',customs);theme='c'+(i+1);ls.set('theme',theme);applyTheme();render();toast('Saved as Custom '+(i+1))}
  else if(d.delslot!=null&&d.delslot!==''){const i=+d.delslot;customs[i]=null;ls.set('customs',customs);theme='auto';ls.set('theme',theme);applyTheme();render()}
