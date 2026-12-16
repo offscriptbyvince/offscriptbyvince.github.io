@@ -259,7 +259,7 @@ const S_C='https://www.googleapis.com/auth/contacts',S_D='https://www.googleapis
 const S_T='https://www.googleapis.com/auth/tasks',S_G='https://www.googleapis.com/auth/gmail.readonly';
 const SCOPE=[S_C,S_D,S_K,S_T,S_G].join(' ');
 const API='https://people.googleapis.com/v1/';
-const FIELDS='names,phoneNumbers,emailAddresses,birthdays,biographies,memberships,clientData,photos,relations,addresses';
+const FIELDS='names,phoneNumbers,emailAddresses,birthdays,biographies,memberships,clientData,photos,relations,addresses,urls';
 const CIRCLES=['Family','Church','Work','Friends'];
 const CCOL={Family:'#990f3d',Church:'#6a3fb0',Work:'#0d7680',Friends:'#a86200'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -302,9 +302,9 @@ const digits=s=>String(s||'').replace(/[^\d+]/g,'');
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const first=p=>(p.n||'').split(' ')[0]||'there';
 const ini=p=>(p.n||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
-const ratio=p=>{const d=daysSince(p.last);return d==null?null:d/(p.every||30)};
+const ratio=p=>{if(!p.every)return null;const d=daysSince(p.last);return d==null?null:d/p.every};
 const heat=p=>{const r=ratio(p);return r==null?'none':r>=1?'cold':r>=.7?'cool':'warm'};
-const heatTxt=p=>({none:'Not tracked',cold:'Overdue',cool:'Cooling',warm:'Warm'})[heat(p)];
+const heatTxt=p=>!p.every?'No check-in':({none:'Not tracked',cold:'Overdue',cool:'Cooling',warm:'Warm'})[heat(p)];
 const av=p=>p.photo?`<span class="av" style="background-image:url('${esc(p.photo)}')" aria-hidden="true"></span>`:`<span class="av" style="--c:${CCOL[p.c]||'#6b5f5a'}">${esc(ini(p))}</span>`;
 const byRn=rn=>P.find(p=>p.rn===rn);
 const match=p=>!q||(p.n+' '+p.notes+' '+(p.c||'')+' '+p.ph+' '+p.em).toLowerCase().includes(q);
@@ -335,9 +335,9 @@ function norm(x){const meta=(x.clientData||[]).find(c=>c.key==='lcrm');let m={};
  const nm=x.names?.[0]?.displayName||x.emailAddresses?.[0]?.value||x.phoneNumbers?.[0]?.value||'(no name)';
  return {rn:x.resourceName,etag:x.etag,n:nm,named:!!x.names?.[0],ph:x.phoneNumbers?.[0]?.value||'',em:x.emailAddresses?.[0]?.value||'',
   c,cs,fam:(x.relations||[]).map(r=>({n:r.person,t:r.type||''})),next:m.next||null,how:m.how||'',addr:(()=>{const a=(x.addresses||[])[0];if(!a)return null;const fv=a.formattedValue||[a.streetAddress,a.city,[a.region,a.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ');return fv?{fv,st:a.streetAddress||'',city:a.city||'',rg:a.region||'',pc:a.postalCode||'',t:a.type||'home'}:null})(),fav:mem.includes('contactGroups/starred'),bd:b?{m:b.date.month,d:b.date.day}:null,notes:x.biographies?.[0]?.value||'',
-  snooze:m.snooze||null,every:m.every||30,last:m.last||null,hook:m.hook||'',log:m.log||[],photo:ph?.url||'',
+  snooze:m.snooze||null,every:m.every===undefined?0:(+m.every||0),last:m.last||null,hook:m.hook||'',log:m.log||[],photo:ph?.url||'',
   gs:mem,gn:x.names?.[0]?.givenName||'',fn:x.names?.[0]?.familyName||'',by:b?.date?.year||null,
-  phs:(x.phoneNumbers||[]).map(v=>({v:v.value,t:v.type||'mobile'})),ems:(x.emailAddresses||[]).map(v=>({v:v.value,t:v.type||'home'}))}}
+  phs:(x.phoneNumbers||[]).map(v=>({v:v.value,t:v.type||'mobile'})),ems:(x.emailAddresses||[]).map(v=>({v:v.value,t:v.type||'home'})),urls:(x.urls||[]).map(v=>({v:v.value,t:v.type||'homePage'}))}}
 async function sync(){if(!cid||!hasTok()||busy)return;busy=true;$('sub').textContent='Syncing…';
  try{
   const gr=await api('contactGroups?pageSize=200');const g={};(gr.contactGroups||[]).forEach(x=>{if(x.groupType==='USER_CONTACT_GROUP')g[x.name]=x.resourceName});
@@ -403,7 +403,7 @@ const V={
  b(){const ps=P.filter(match);const n={warm:0,cool:0,cold:0,none:0};ps.filter(p=>(p.cs||[]).length).forEach(p=>n[heat(p)]++);
   let h=setupBanner()+`<div class="sum"><div><b style="color:var(--teal)">${n.warm}</b><span>Warm</span></div><div><b style="color:var(--amber)">${n.cool}</b><span>Cooling</span></div><div><b style="color:var(--claret)">${n.cold}</b><span>Overdue</span></div><div><b>${n.none}</b><span>Untracked</span></div></div>`;
   circleNames().forEach(c=>{const g=ps.filter(p=>(p.cs||[]).includes(c)).sort((a,b)=>(ratio(b)??-1)-(ratio(a)??-1));
-   h+=`<h2>${c} · ${g.length}</h2>`+(g.length?g.map(p=>row(p,`Every ${p.every}d · last ${esc(ago(daysSince(p.last)))}<span class="bar"><i class="${heat(p)}" style="width:${Math.min(100,Math.round((ratio(p)??0)*100))}%"></i></span>`)).join(''):`<p class="empty">Open a contact and tap ${c} to add them.</p>`)});
+   h+=`<h2>${c} · ${g.length}</h2>`+(g.length?g.map(p=>row(p,`${p.every?'Every '+p.every+'d':'No check-in'} · last ${esc(ago(daysSince(p.last)))}<span class="bar"><i class="${heat(p)}" style="width:${Math.min(100,Math.round((ratio(p)??0)*100))}%"></i></span>`)).join(''):`<p class="empty">Open a contact and tap ${c} to add them.</p>`)});
   return h},
  s(){const seg=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-${k}="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join('')}</div>`;
   return `<div class="set">
@@ -520,7 +520,7 @@ const sheet=$('sheet'),box=$('box');
 const open=h=>{box.innerHTML=h;box.classList.remove('tall','full');box.dataset.view='';sheet.classList.add('open')};
 function onPScroll(){const st=$('stick'),qa=$('qa2');if(st&&qa)st.classList.toggle('on',box.scrollTop>qa.offsetTop+qa.offsetHeight-50)}
 box.addEventListener('scroll',onPScroll,{passive:true});const close=()=>sheet.classList.remove('open');
-const ico={call:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',text:'<path d="M4 4h16v12H8l-4 4z"/>',mail:'<path d="M3 5h18v14H3z"/><path d="m3 6 9 7 9-7"/>',log:'<path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',folder:'<path d="M3 6h6l2 2h10v11H3z"/><path d="M15 13h4M17 11v4"/>',mute:'<path d="M18 8a6 6 0 0 0-11-3M6 8c0 7-3 9-3 9h13M13.7 21a2 2 0 0 1-3.4 0M3 3l18 18"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',back:'<path d="m15 18-6-6 6-6"/>',msg:'<path d="M4 5h16v11H9l-5 4z"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',star:'<path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.7l6.2-.9z"/>',cake:'<path d="M4 21h16v-8H4zM4 16h16M12 13V9M12 5v.01"/>'};
+const ico={call:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',text:'<path d="M4 4h16v12H8l-4 4z"/>',mail:'<path d="M3 5h18v14H3z"/><path d="m3 6 9 7 9-7"/>',log:'<path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',folder:'<path d="M3 6h6l2 2h10v11H3z"/><path d="M15 13h4M17 11v4"/>',mute:'<path d="M18 8a6 6 0 0 0-11-3M6 8c0 7-3 9-3 9h13M13.7 21a2 2 0 0 1-3.4 0M3 3l18 18"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',back:'<path d="m15 18-6-6 6-6"/>',msg:'<path d="M4 5h16v11H9l-5 4z"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',star:'<path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.7l6.2-.9z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',cake:'<path d="M4 21h16v-8H4zM4 16h16M12 13V9M12 5v.01"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ico[k]}</svg>`;
 /* ---- Drive notes (private app folder) ---- */
 let NOTES=ls.get('notes',{}),nfid=ls.get('nfid',null),EV={};
@@ -583,7 +583,7 @@ function secBody(k,p,rn){let body='';const bd=bdDays(p);
    :`<div class="row"><button class="btn sm" data-nextset="${esc(rn)}">Set next step</button>${hasT()?`<button class="btn ghost sm" data-ptab="tasks" data-prn2="${esc(rn)}">Add a task</button>`:''}</div>`}</div>
   <div class="psec circ"><h4>Circles · ${sc.length} <button data-circtog="${esc(rn)}" aria-expanded="${circOpen}">${circOpen?'Done':'Edit'}</button></h4><div class="chips">${(circOpen?allc:allc.filter(c=>sc.includes(c))).map(c=>`<button class="chip" ${circOpen?`data-circ="${esc(c)}" data-prn="${esc(rn)}"`:`data-circtog="${esc(rn)}"`} aria-pressed="${sc.includes(c)}">${esc(c)}</button>`).join('')||(circOpen?'':`<button class="chip addc" data-circtog="${esc(rn)}">+ Add to a circle</button>`)}${circOpen?`<button class="chip addc" data-newcirc="${esc(rn)}">+ New circle</button>`:''}</div>${!circOpen&&allc.length>sc.length&&sc.length?`<p class="more">${allc.length-sc.length} more available · tap Edit to change</p>`:''}</div>
   <div class="psec"><h4>Details <button data-edit="${esc(rn)}">Edit</button></h4><dl class="kv">${(p.gs||[]).map(gname).filter(n=>n.startsWith('From: ')).length?`<dt>Source</dt><dd>${(p.gs||[]).map(gname).filter(n=>n.startsWith('From: ')).map(n=>esc(n.slice(6))).join(', ')}</dd>`:''}
-  <dt>Check in</dt><dd><select class="in" data-every="${esc(rn)}" aria-label="Check-in cadence">${[7,14,21,30,60,90,180].map(n=>`<option value="${n}" ${n===p.every?'selected':''}>Every ${n} days</option>`).join('')}</select></dd></dl>
+  <dt>Check in</dt><dd><select class="in" data-every="${esc(rn)}" aria-label="Check-in cadence">${`<option value="0" ${!p.every?'selected':''}>No check-in</option>`+[7,14,21,30,60,90,180].map(n=>`<option value="${n}" ${n===p.every?'selected':''}>Every ${n} days</option>`).join('')}</select></dd></dl>
   <label class="f" for="hw">How we met</label><input class="in" id="hw" data-how="${esc(rn)}" value="${esc(p.how)}" placeholder="e.g. The Block Church, 2019">
   <label class="f" for="hk">Ask about next time</label><input class="in" id="hk" data-hook="${esc(rn)}" value="${esc(p.hook)}" placeholder="e.g. the new job"></div>
   <div class="psec"><h4>Address <button data-edit="${esc(rn)}">${p.addr?'Edit':'+ Add'}</button></h4>${p.addr?`<p style="margin:0 0 10px">${esc(p.addr.fv)} <small style="color:var(--mute)">${esc(cap(p.addr.t))}</small></p>${mapEmbed(p.addr)}<div class="row" style="margin-top:10px"><a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none" href="https://maps.apple.com/?daddr=${encodeURIComponent(p.addr.fv)}" target="_blank" rel="noopener">Directions</a><a class="btn ghost sm" style="display:inline-flex;align-items:center;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.addr.fv)}" target="_blank" rel="noopener">Google Maps</a></div>`:'<p style="margin:0;color:var(--mute);font-size:14px">No address yet. Add one to see it on a map.</p>'}</div>
@@ -629,6 +629,7 @@ function profile(rn,t){const p=byRn(rn);if(!p)return;
  const ph0=(p.phs||[])[0]?.v||p.ph,em0=(p.ems||[])[0]?.v||p.em;const sub=(p.cs||[]).join(' · ');
  const fieldRows=[...(p.phs||[]).map(x=>`<a class="fr" href="tel:${esc(digits(x.v))}"><span class="fi">${svg('call')}</span><span><span class="lb">${esc(x.t)}</span><span class="vl">${esc(x.v)}</span></span></a>`),
   ...(p.ems||[]).map(x=>`<a class="fr" href="mailto:${esc(x.v)}"><span class="fi">${svg('mail')}</span><span><span class="lb">${esc(x.t)}</span><span class="vl">${esc(x.v)}</span></span></a>`),
+  ...(p.urls||[]).map(x=>`<a class="fr" href="${esc(urlHref(x.v))}" target="_blank" rel="noopener"><span class="fi">${svg('globe')}</span><span><span class="lb">${esc((ULB[x.t]||x.t).toLowerCase())}</span><span class="vl">${esc(x.v.replace(/^https?:\/\//i,'').replace(/\/$/,''))}</span></span></a>`),
   p.addr?`<a class="fr" href="https://maps.apple.com/?daddr=${encodeURIComponent(p.addr.fv)}" target="_blank" rel="noopener"><span class="fi">${svg('pin')}</span><span><span class="lb">${esc(p.addr.t)}</span><span class="vl">${esc(p.addr.fv)}</span></span></a>`:'',
   p.bd?`<div class="fr"><span class="fi">${svg('cake')}</span><span><span class="lb">birthday</span><span class="vl" style="color:var(--ink)">${new Date(2000,p.bd.m-1,p.bd.d).toLocaleDateString(undefined,{month:'long',day:'numeric'})}${bdDays(p)<=30?' · in '+bdDays(p)+' days':''}</span></span></div>`:''].filter(Boolean);
  open(`<div class="stick" id="stick"><button class="sback" data-close aria-label="Back">${svg('back')}</button>${av(p)}<b>${esc(p.n)}</b><span class="mini"><button data-call="${esc(rn)}" aria-label="Call" ${ph0?'':'disabled'}>${svg('call')}</button><button data-text="${esc(rn)}" aria-label="Text" ${ph0?'':'disabled'}>${svg('msg')}</button><button ${hasK()?`data-sched="${esc(rn)}"`:`data-ptab="calendar" data-prn2="${esc(rn)}"`} aria-label="Schedule">${svg('cal')}</button></span></div>
@@ -660,14 +661,17 @@ function famSheet(rn){const p=byRn(rn);const fam=(p.fam||[]).length?p.fam:[{n:''
 function newCircSheet(rn){open(`<h3 style="margin:0 0 4px;font-size:22px">New circle</h3><form id="ncf" data-rn="${esc(rn)}"><label class="f" for="ncn">Name</label><input class="in" id="ncn" placeholder="e.g. Worship team" required>
  <div class="row" style="margin-top:16px"><button class="btn">Create &amp; add ${esc(first(byRn(rn)))}</button><button type="button" class="btn ghost" data-open="${esc(rn)}">Cancel</button></div></form>`)}
 const cap=t=>String(t||'').replace(/^./,c=>c.toUpperCase());
-const PT=['mobile','home','work','main','other'],ET=['home','work','other'];
-const erow=(k,x)=>`<div class="er" style="display:flex;gap:6px;margin-bottom:6px"><input class="in" data-k="${k}" type="${k==='ph'?'tel':'email'}" value="${esc(x.v)}" style="flex:1" autocapitalize="off"><select class="in" data-kt="${k}" style="width:auto">${(k==='ph'?PT:ET).map(t=>`<option value="${t}" ${t===x.t?'selected':''}>${cap(t)}</option>`).join('')}</select><button type="button" class="btn ghost sm" data-rmrow aria-label="Remove">✕</button></div>`;
+const PT=['mobile','home','work','main','other'],ET=['home','work','other'],UT=['homePage','work','blog','profile','other'];
+const ULB={homePage:'Website',work:'Work',blog:'Blog',profile:'Profile',other:'Other'};
+const urlHref=v=>/^https?:\/\//i.test(v)?v:'https://'+v;
+const erow=(k,x)=>`<div class="er" style="display:flex;gap:6px;margin-bottom:6px"><input class="in" data-k="${k}" type="${k==='ph'?'tel':k==='url'?'text':'email'}" value="${esc(x.v)}" style="flex:1" autocapitalize="off" ${k==='url'?'placeholder="example.com" inputmode="url"':''}><select class="in" data-kt="${k}" style="width:auto">${(k==='ph'?PT:k==='url'?UT:ET).map(t=>`<option value="${t}" ${t===x.t?'selected':''}>${k==='url'?ULB[t]:cap(t)}</option>`).join('')}</select><button type="button" class="btn ghost sm" data-rmrow aria-label="Remove">✕</button></div>`;
 function editSheet(rn){const p=byRn(rn);if(!hasTok()){toast('Sign in with Google first');return}
  const phs=p.phs&&p.phs.length?p.phs:[{v:'',t:'mobile'}],ems=p.ems&&p.ems.length?p.ems:[{v:'',t:'home'}];
  open(`<h3 style="margin:0;font-size:22px">Edit contact</h3><form id="ef" data-rn="${esc(rn)}">
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="f" for="eg">First name</label><input class="in" id="eg" value="${esc(p.gn||(p.named?'':''))}"></div><div><label class="f" for="efn">Last name</label><input class="in" id="efn" value="${esc(p.fn)}"></div></div>
  <label class="f">Phone</label><div id="phl">${phs.map(x=>erow('ph',x)).join('')}</div><button type="button" class="btn ghost sm" data-addrow="ph">+ Add phone</button>
  <label class="f">Email</label><div id="eml">${ems.map(x=>erow('em',x)).join('')}</div><button type="button" class="btn ghost sm" data-addrow="em">+ Add email</button>
+ <label class="f">Website</label><div id="url">${(p.urls&&p.urls.length?p.urls:[{v:'',t:'homePage'}]).map(x=>erow('url',x)).join('')}</div><button type="button" class="btn ghost sm" data-addrow="url">+ Add website</button>
  <label class="f">Address</label><input class="in" id="ast" value="${esc(p.addr?.st||'')}" placeholder="Street" autocomplete="off"><div style="display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:6px;margin-top:6px"><input class="in" id="aci" value="${esc(p.addr?.city||'')}" placeholder="City"><input class="in" id="arg" value="${esc(p.addr?.rg||'')}" placeholder="State"><input class="in" id="apc" value="${esc(p.addr?.pc||'')}" placeholder="ZIP" inputmode="numeric"></div>
  <select class="in" id="aty" style="margin-top:6px">${['home','work','other'].map(t=>`<option value="${t}" ${t===(p.addr?.t||'home')?'selected':''}>${cap(t)}</option>`).join('')}</select>
  <label class="f">Birthday</label><div style="display:flex;gap:8px"><select class="in" id="bm" style="flex:2"><option value="">Month</option>${[...Array(12)].map((_,i)=>`<option value="${i+1}" ${p.bd&&p.bd.m===i+1?'selected':''}>${new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'})}</option>`).join('')}</select><input class="in" id="bdd" type="number" min="1" max="31" placeholder="Day" value="${p.bd?p.bd.d:''}" style="flex:1"><input class="in" id="byr" type="number" placeholder="Year" value="${p.by||''}" style="flex:1.3"></div>
@@ -769,7 +773,7 @@ document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .t
  else if('sync' in d)sync();
  else if('savecid' in d){cid=$('cidIn').value.trim();ls.set('cid',cid);render();toast(cid?'Client ID saved':'Client ID cleared')}
  else if(d.edit){editSheet(d.edit)}
- else if(d.addrow){const k=d.addrow;$(k==='ph'?'phl':'eml').insertAdjacentHTML('beforeend',erow(k,{v:'',t:k==='ph'?'mobile':'home'}))}
+ else if(d.addrow){const k=d.addrow;$(k==='ph'?'phl':k==='url'?'url':'eml').insertAdjacentHTML('beforeend',erow(k,{v:'',t:k==='ph'?'mobile':k==='url'?'homePage':'home'}))}
  else if('rmrow' in d){b.closest('.er').remove()}
  else if(d.del){delSheet(d.del)}
  else if(d.delyes){const p=byRn(d.delyes);b.disabled=true;try{await api(`${p.rn}:deleteContact`,{method:'DELETE'});P=P.filter(x=>x!==p);ls.set('cache',P);close();render();toast('Deleted '+p.n)}catch(x){b.disabled=false;if(x.message!=='auth')toast('Could not delete: '+x.message.slice(0,50))}}
@@ -782,7 +786,7 @@ let tmr;document.addEventListener('input',e=>{const t=e.target;
  else if(t.dataset.notes||t.dataset.hook||t.dataset.how){const p=byRn(t.dataset.notes||t.dataset.hook||t.dataset.how);if(t.dataset.notes)p.notes=t.value;else if(t.dataset.hook)p.hook=t.value;else p.how=t.value;p._dirty=true;ls.set('cache',P)}});
 document.addEventListener('change',async e=>{const t0=e.target;if(t0.dataset.tk){const tk=(TASKS||[]).find(x=>x.id===t0.dataset.tk);if(!tk)return;const done=t0.checked;const prev=tk.status;tk.status=done?'completed':'needsAction';refreshProfile(prn);
   try{const r=await api(`${TK}/${encodeURIComponent(tk.id)}`,{method:'PATCH',body:JSON.stringify(done?{status:'completed'}:{status:'needsAction',completed:null})});Object.assign(tk,r);toast(done?'Task done ✓':'Task reopened')}catch(x){tk.status=prev;refreshProfile(prn);if(x.message!=='auth')toast('Could not update task')}return}});
-document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.every){const p=byRn(t.dataset.every);p.every=+t.value;render();await saveP(p)}
+document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.every){const p=byRn(t.dataset.every);p.every=+t.value;render();refreshProfile(p.rn);if(await saveP(p))toast(p.every?'Check in every '+p.every+' days':'No check-in');refreshProfile(p.rn)}
  else if((t.dataset.notes||t.dataset.hook||t.dataset.how)){const p=byRn(t.dataset.notes||t.dataset.hook||t.dataset.how);if(p._dirty){delete p._dirty;if(await saveP(p))toast('Saved to Google')}}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='cnf')return;e.preventDefault();const n=$('cnn').value.trim();if(!n)return;if(groups[n]){toast('That circle already exists');return}try{await ensureGroup(n);close();render();toast('Created “'+n+'”')}catch(x){if(x.message!=='auth')toast('Could not create circle')}});
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='tkf')return;e.preventDefault();const p=byRn(f.dataset.rn);const title=$('tkt').value.trim();if(!title)return;const due=$('tkd').value;const btn=f.querySelector('button');btn.disabled=true;
@@ -802,14 +806,14 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!['nxf','fmf','
 document.addEventListener('submit',async e=>{if(e.target.id!=='ef')return;e.preventDefault();const p=byRn(e.target.dataset.rn);
  const rows=k=>[...box.querySelectorAll(`input[data-k=${k}]`)].map(i=>({value:i.value.trim(),type:i.nextElementSibling.value})).filter(x=>x.value);
  const gn=$('eg').value.trim(),fn=$('efn').value.trim(),m=+$('bm').value,dd=+$('bdd').value,yr=+$('byr').value;
- const body={etag:p.etag,names:gn||fn?[{givenName:gn,familyName:fn}]:[],phoneNumbers:rows('ph'),emailAddresses:rows('em'),birthdays:m&&dd?[{date:yr?{year:yr,month:m,day:dd}:{month:m,day:dd}}]:[],addresses:(()=>{const st=$('ast').value.trim(),ci=$('aci').value.trim(),rg=$('arg').value.trim(),pc=$('apc').value.trim();return st||ci||rg||pc?[{streetAddress:st,city:ci,region:rg,postalCode:pc,type:$('aty').value}]:[]})()};
+ const body={etag:p.etag,names:gn||fn?[{givenName:gn,familyName:fn}]:[],phoneNumbers:rows('ph'),emailAddresses:rows('em'),urls:rows('url'),birthdays:m&&dd?[{date:yr?{year:yr,month:m,day:dd}:{month:m,day:dd}}]:[],addresses:(()=>{const st=$('ast').value.trim(),ci=$('aci').value.trim(),rg=$('arg').value.trim(),pc=$('apc').value.trim();return st||ci||rg||pc?[{streetAddress:st,city:ci,region:rg,postalCode:pc,type:$('aty').value}]:[]})()};
  const btn=e.target.querySelector('button.btn:not(.ghost)');btn.disabled=true;btn.textContent='Saving…';
- try{const r=await api(`${p.rn}:updateContact?updatePersonFields=names,phoneNumbers,emailAddresses,birthdays,addresses&personFields=${FIELDS}`,{method:'PATCH',body:JSON.stringify(body)});
+ try{const r=await api(`${p.rn}:updateContact?updatePersonFields=names,phoneNumbers,emailAddresses,urls,birthdays,addresses&personFields=${FIELDS}`,{method:'PATCH',body:JSON.stringify(body)});
   Object.assign(p,norm(r));ls.set('cache',P);render();profile(p.rn);toast('Saved to Google')}
  catch(x){btn.disabled=false;btn.textContent='Save to Google';if(x.message!=='auth')toast(/etag|FAILED_PRECONDITION/i.test(x.message)?'Changed elsewhere — sync and try again':'Could not save: '+x.message.slice(0,50))}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='nf')return;e.preventDefault();const n=$('nn').value.trim();if(!n)return;
  const cs=[...document.querySelectorAll('#ncl [data-ncc][aria-pressed=true]')].map(x=>x.dataset.ncc).filter(c=>groups[c]),ph=$('np').value.trim(),em=$('ne').value.trim(),hook=$('nh').value.trim();
- const parts=n.split(/\s+/);const person={names:[{givenName:parts[0],familyName:parts.slice(1).join(' ')}],clientData:[{key:'lcrm',value:JSON.stringify({every:30,last:null,hook,log:[{d:ymd(today()),k:'Added',x:''}]})}]};
+ const parts=n.split(/\s+/);const person={names:[{givenName:parts[0],familyName:parts.slice(1).join(' ')}],clientData:[{key:'lcrm',value:JSON.stringify({every:0,last:null,hook,log:[{d:ymd(today()),k:'Added',x:''}]})}]};
  if(ph)person.phoneNumbers=[{value:ph}];if(em)person.emailAddresses=[{value:em}];if(cs.length)person.memberships=cs.map(c=>({contactGroupMembership:{contactGroupResourceName:groups[c]}}));
  try{const r=await api(`people:createContact?personFields=${FIELDS}`,{method:'POST',body:JSON.stringify(person)});P.push(norm(r));ls.set('cache',P);close();render();toast('Saved to Google Contacts')}catch(x){if(x.message!=='auth')toast('Could not save: '+x.message.slice(0,50))}});
 $('addBtn').addEventListener('click',addSheet);
