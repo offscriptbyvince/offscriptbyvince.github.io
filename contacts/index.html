@@ -863,7 +863,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-text]'))e
 /* Gmail app deep links (fall back to web if the app isn't installed) */
 function openApp(app,web){let gone=false;const v=()=>{if(document.hidden)gone=true};document.addEventListener('visibilitychange',v);location.href=app;setTimeout(()=>{document.removeEventListener('visibilitychange',v);if(!gone&&!document.hidden&&web)location.href=web},1400)}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-gm],a[data-gmto]');if(!a||!isIOS)return;e.preventDefault();
- if(a.dataset.gm)openApp('googlegmail:///cv='+a.dataset.gm+'/accountId=1&create-new-tab',a.href);else openApp('googlegmail://co?to='+encodeURIComponent(a.dataset.gmto),'mailto:'+a.dataset.gmto)},true);
+ if(a.dataset.gm){location.href=a.href;return}else openApp('googlegmail://co?to='+encodeURIComponent(a.dataset.gmto),'mailto:'+a.dataset.gmto)},true);
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('#fml [data-fn]')){const sp=e.target.closest('.er').querySelector('[data-lk]');if(sp)sp.innerHTML=lkTxt(e.target.value)}});
 let tmr;document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.ccol){const i=+t.dataset.slot;customs[i].c[t.dataset.ccol]=t.value;ls.set('customs',customs);applyTheme();const v=$('cv-'+t.dataset.ccol);if(v)v.textContent=t.value;return}
