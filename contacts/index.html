@@ -218,6 +218,11 @@ nav.tabs{background:var(--card)}nav.tabs button[aria-current=true]{color:var(--h
 .mine{margin:8px 16px 0;font-size:13px;color:var(--mute)}.mine button{border:0;background:none;color:var(--teal);font-weight:700;padding:0;font-size:13px}
 [data-text]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .socs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.soc{display:flex;flex-direction:column;padding:6px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--teal);line-height:1.15}.soc b{font-size:13px}.soc small{font-size:11px;color:var(--mute)}
+.showseg{margin:2px 0 10px}.showseg .seg{width:100%}.showseg .seg button{flex:1}
+@keyframes flashrow{0%{background:color-mix(in srgb,var(--teal) 28%,transparent)}100%{background:transparent}}.fg.flash{animation:flashrow 1.6s ease-out}
+.saved-ok{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 0 26px;text-align:center}.saved-ok .ck{width:64px;height:64px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:34px;animation:pop .35s ease-out}@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;margin-right:6px;animation:sp .7s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.actlist{display:flex;flex-direction:column;gap:2px;margin-top:10px}.actlist button,.actlist a{display:flex;align-items:center;gap:12px;padding:13px 6px;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;text-align:left;border-bottom:1px solid var(--line);text-decoration:none}.actlist .dn{color:#c0392b}
 /* settings: manage circles */
 .mcl{margin-top:8px}.mc{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.mc:first-child{border-top:0}
 .mn{flex:1}.mn b{display:block;font-size:15px;font-weight:600;color:var(--ink)}.mn small{font-size:12px;color:var(--mute)}
@@ -380,6 +385,7 @@ function drafts(p){const f=first(p),out=[],bd=bdDays(p);
 
 /* ---------- views ---------- */
 const metaLast=p=>`${heat(p)==='cold'?'<span class="over">Reach out</span> · ':''}Last ${esc(ago(daysSince(p.last)))}`;
+const seg=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-${k}="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join('')}</div>`;
 const row=(p,meta)=>`<div class="sw"><div class="bg"><span>📞 Call</span><span>Text 💬</span></div>${lsw==='actions'?`<div class="acts"><button class="a1" data-swc="${esc(p.rn)}" aria-label="Circles">${svg('folder')}</button><button class="a2" data-swz="${esc(p.rn)}" aria-label="Snooze 30 days">${svg('mute')}</button><button class="a3" data-swd="${esc(p.rn)}" aria-label="Delete">${svg('trash')}</button></div>`:''}<button class="fg" data-rn="${esc(p.rn)}">${av(p)}<span class="grow"><span class="t">${esc(p.n)}</span><span class="m">${meta}</span></span><span class="dot ${heat(p)}" title="${heatTxt(p)}"></span></button></div>`;
 const setupBanner=()=>!cid?`<div class="banner"><b>Connect Google Contacts</b>One-time setup: add your Google client ID in Settings.<div class="row" style="margin-top:10px"><button class="btn sm" data-tab="s">Open Settings</button></div></div>`:!hasTok()?`<div class="banner"><b>Sign in to sync</b>${P.length?'Showing your saved copy. ':''}Sign in with Google to load and save contacts.<div class="row" style="margin-top:10px"><button class="btn sm" data-signin>Sign in with Google</button></div></div>`:!allOn()?`<div class="banner"><b>Turn on Notes, Calendar, Tasks &amp; Email</b>Sign in once more and allow Drive, Calendar, Tasks and Gmail (read-only) so every section of a contact works.<div class="row" style="margin-top:10px"><button class="btn sm" data-signin>Reconnect Google</button></div></div>`:'';
 const V={
@@ -401,7 +407,7 @@ const V={
   if(filt==='dups')list.sort((a,b)=>keysOf(a)[0].localeCompare(keysOf(b)[0]));else list.sort((a,b)=>a.n.localeCompare(b.n,undefined,{sensitivity:'base'}));
   lastList=list.map(p=>p.rn);
   let h=setupBanner()+`<div class="tools"><div class="scrollx">${F.map(([k,l,fn])=>[k,l,ps.filter(fn).length]).filter(([k,,n])=>n>0||k==='all'||k===filt).map(([k,l,n])=>`<button class="chip" data-filt="${esc(k)}" aria-pressed="${k===filt}">${esc(l)} · ${n}</button>`).join('')}</div><button class="btn ${selMode?'':'ghost '}sm" data-selmode>${selMode?'Done':'Select'}</button></div>`;
-  if(allMine&&filt==='all')h+=`<p class="mine">Showing people in your circles · <button data-allmine="0">Show everyone</button></p>`;
+  if(!selMode)h+=`<div class="showseg">${seg('allmine',[['0','Show everyone · '+ps.length],['1','Show circles · '+ps.filter(mine).length]],allMine?'1':'0')}</div>`;
   if(fv.length&&!q&&filt==='all'&&!selMode)h+=`<h2>Favorites</h2><div class="favs">${fv.map(p=>`<button class="fav" data-open="${esc(p.rn)}">${av(p)}${esc(first(p))}</button>`).join('')}</div>`;
   if(filt==='dups'&&list.length)h+=`<p class="empty" style="padding-top:6px">Contacts that share a phone number or email, listed side by side. Open each to compare, or select the extras and delete them.</p>`;
   let cur='';list.forEach(p=>{const meta=esc([p.c,p.ph||p.em].filter(Boolean).join(' · '));
@@ -512,11 +518,12 @@ document.addEventListener('pointerup',()=>{if(scrub){scrub=false;$('azb').style.
 /* ---------- swipe ---------- */
 let s=null,dragged=false,openFg=null;const list=$('list');
 const closeFg=()=>{if(openFg){openFg.classList.add('anim');openFg.style.transform='';openFg=null}};
-list.addEventListener('pointerdown',e=>{const fg=e.target.closest('.fg');if(!fg)return;if(openFg&&openFg!==fg)closeFg();s={fg,x:e.clientX,y:e.clientY,dx:0,base:fg===openFg?-210:0,lock:null,id:e.pointerId};dragged=false;fg.classList.remove('anim')});
+let rowLp=null,rowLpFired=false;
+list.addEventListener('pointerdown',e=>{const fg=e.target.closest('.fg');if(!fg)return;clearTimeout(rowLp);rowLpFired=false;rowLp=setTimeout(()=>{if(s&&s.lock)return;rowLpFired=true;navigator.vibrate?.(10);if(s){s.fg.style.transform='';s=null}actSheet(fg.dataset.rn)},500);if(openFg&&openFg!==fg)closeFg();s={fg,x:e.clientX,y:e.clientY,dx:0,base:fg===openFg?-210:0,lock:null,id:e.pointerId};dragged=false;fg.classList.remove('anim')});
 list.addEventListener('pointermove',e=>{if(!s||e.pointerId!==s.id)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
- if(s.lock===null&&(Math.abs(dx)>8||Math.abs(dy)>8)){s.lock=Math.abs(dx)>Math.abs(dy)?'x':'y';if(s.lock==='x')try{s.fg.setPointerCapture(e.pointerId)}catch(x){}}
+ if(s.lock===null&&(Math.abs(dx)>8||Math.abs(dy)>8)){clearTimeout(rowLp);s.lock=Math.abs(dx)>Math.abs(dy)?'x':'y';if(s.lock==='x')try{s.fg.setPointerCapture(e.pointerId)}catch(x){}}
  if(s.lock!=='x')return;dragged=true;s.dx=Math.max(lsw==='actions'?-250:-160,Math.min(160,s.base+dx));s.fg.style.transform=`translateX(${s.dx}px)`;const bg=s.fg.parentElement.querySelector('.bg');bg.classList.toggle('text',s.dx<0);bg.style.opacity=(lsw==='actions'&&s.dx<0)?0:1});
-const end=()=>{if(!s)return;const{fg,dx}=s;fg.classList.add('anim');const rn=fg.dataset.rn;s=null;
+const end=()=>{clearTimeout(rowLp);if(!s)return;const{fg,dx}=s;fg.classList.add('anim');const rn=fg.dataset.rn;s=null;
  if(dx>90){fg.style.transform='';if(openFg===fg)openFg=null;doCall(rn);return}
  if(lsw==='actions'){if(dx<-80){fg.style.transform='translateX(-210px)';openFg=fg}else{fg.style.transform='';if(openFg===fg)openFg=null}return}
  fg.style.transform='';if(dx<-90)doText(rn)};
@@ -623,8 +630,8 @@ function secBody(k,p,rn){let body='';const bd=bdDays(p);
  if(k==='email'){if(!p.em)body=`<div class="psec"><p style="margin:0;color:var(--mute);font-size:14px">Add an email address for ${esc(first(p))} to see your emails together.</p><button class="btn sm" data-edit="${esc(rn)}" style="margin-top:10px">Add email</button></div>`;
   else if(!hasG())body=`<div class="psec"><div class="banner" style="margin:0"><b>Turn on Email</b>Sign in once more and allow Gmail (read-only) to see your emails with ${esc(first(p))}.<div class="row" style="margin-top:10px"><button class="btn sm" data-signin>Reconnect Google</button></div></div></div>`;
   else if(!MAIL[rn])body=`<div class="psec"><p style="color:var(--mute)">Loading emails…</p></div>`;
-  else body=`<div class="psec">${MAIL[rn].map(m=>`<div class="mail${m.u?' unread':''}"><button class="mhd" data-mopen><span class="s">${esc(m.s)}</span><span class="d">${m.d?new Date(m.d).toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}</span></button><div class="sn">${esc(m.sn)}${m.n>1?` <small>(${m.n} messages)</small>`:''}</div><a class="glink" href="https://mail.google.com/mail/u/0/#all/${esc(m.id)}" target="_blank" rel="noopener">Open in Gmail ›</a></div>`).join('')||`<p style="margin:0;color:var(--mute);font-size:14px">No emails with ${esc(p.em)} yet.</p>`}
-   <div class="row" style="margin-top:12px"><a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none" href="mailto:${esc(p.em)}">✉ New email</a></div><p style="font-size:12px;color:var(--mute);margin:10px 0 0">Your 10 most recent conversations with ${esc(p.em)}. Read-only.</p></div>`}
+  else body=`<div class="psec">${MAIL[rn].map(m=>`<div class="mail${m.u?' unread':''}"><button class="mhd" data-mopen><span class="s">${esc(m.s)}</span><span class="d">${m.d?new Date(m.d).toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}</span></button><div class="sn">${esc(m.sn)}${m.n>1?` <small>(${m.n} messages)</small>`:''}</div><a class="glink" href="https://mail.google.com/mail/u/0/#all/${esc(m.id)}" data-gm="${esc(m.id)}" target="_blank" rel="noopener">Open in Gmail ›</a></div>`).join('')||`<p style="margin:0;color:var(--mute);font-size:14px">No emails with ${esc(p.em)} yet.</p>`}
+   <div class="row" style="margin-top:12px"><a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none" href="mailto:${esc(p.em)}" data-gmto="${esc(p.em)}">✉ New email</a></div><p style="font-size:12px;color:var(--mute);margin:10px 0 0">Your 10 most recent conversations with ${esc(p.em)}. Read-only.</p></div>`}
  return body}
 const ICO={person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',cal:'<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/>',list:'<path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/>',mail:'<rect x="3" y="5" width="18" height="14"/><path d="m3 6 9 7 9-7"/>',chev:'<path d="m6 9 6 6 6-6"/>'};
 const isvg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ICO[k]}</svg>`;
@@ -705,12 +712,25 @@ function logSheet(rn,k){const p=byRn(rn);
  <label class="f" for="lg">Quick note</label><input class="in" id="lg" placeholder="What did you talk about?">
  <label class="f" for="hk2">Ask about next time</label><input class="in" id="hk2" value="${esc(p.hook)}" placeholder="e.g. the new job">
  <div class="row" style="margin-top:16px"><button class="btn" data-save="${esc(rn)}" data-k="${k}">Save</button><button class="btn ghost" data-close>Skip</button></div>`)}
+function actSheet(rn){const p=byRn(rn);if(!p)return;if(selMode)return;
+ const it=(attr,ic,l,cls='')=>`<button ${attr} class="${cls}"><span style="width:22px;text-align:center">${ic}</span>${l}</button>`;
+ open(`<div style="display:flex;align-items:center;gap:12px">${av(p)}<h3 style="margin:0;font-size:20px">${esc(p.n)}</h3></div><div class="actlist">
+ ${p.ph?it(`data-actc="${esc(rn)}"`,'📞','Call')+it(`data-actt="${esc(rn)}"`,'💬','Text')+it(`data-actx="${esc(rn)}"`,'✍️','Text with a template'):''}
+ ${p.em?`<a href="mailto:${esc(p.em)}" data-gmto="${esc(p.em)}"><span style="width:22px;text-align:center">✉️</span>Email</a>`:''}
+ ${it(`data-actf="${esc(rn)}"`,p.fav?'★':'☆',p.fav?'Remove from Favorites':'Add to Favorites')}
+ ${it(`data-swc="${esc(rn)}"`,'📁','Circles')}
+ ${it(`data-swz="${esc(rn)}"`,'🔕','Snooze check-ins 30 days')}
+ ${it(`data-acte="${esc(rn)}"`,'✏️','Edit')}
+ ${it(`data-open="${esc(rn)}"`,'👤','Open contact')}
+ ${it(`data-swd="${esc(rn)}"`,'🗑','Delete','dn')}
+ </div><div class="row" style="margin-top:14px"><button class="btn ghost" type="button" data-close>Cancel</button></div>`)}
 function addSheet(){if(!hasTok()){toast('Sign in with Google first');return}
  open(`<h3 style="margin:0;font-size:22px">New contact</h3><form id="nf">
  <label class="f" for="nn">Name</label><input class="in" id="nn" required autocomplete="off">
  <label class="f" for="np">Phone</label><input class="in" id="np" type="tel">
  <label class="f" for="ne">Email</label><input class="in" id="ne" type="email" autocapitalize="off">
  <label class="f">Circles <small style="color:var(--mute)">· pick any</small></label><div class="chips" id="ncl">${circleNames().map(c=>`<button type="button" class="chip" data-ncc="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('')||'<span style="color:var(--mute);font-size:14px">No circles yet</span>'}</div>
+ <label class="f" for="nw">Website</label><input class="in" id="nw" placeholder="e.g. example.com" autocapitalize="off" autocorrect="off" inputmode="url">
  <label class="f" for="nast">Address</label><input class="in" id="nast" placeholder="Street" autocomplete="off"><div style="display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:6px;margin-top:6px"><input class="in" id="naci" placeholder="City"><input class="in" id="narg" placeholder="State"><input class="in" id="napc" placeholder="ZIP" inputmode="numeric"></div>
  <label class="f" for="nnt">Notes</label><textarea id="nnt" placeholder="Anything to remember — shows on your iPhone too" style="min-height:80px"></textarea>
  <label class="f" for="nh">Ask about next time</label><input class="in" id="nh" placeholder="e.g. the new job">
@@ -734,7 +754,12 @@ document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .t
   catch(x){const gone=new Set(rns.slice(0,done));P=P.filter(p=>!gone.has(p.rn));gone.forEach(r=>sel.delete(r));ls.set('cache',P);render();updBulk();if(x.message!=='auth')pr.textContent='Stopped after '+done+': '+x.message.slice(0,80)}return}
  if('import' in d){runImport();return}
  if('tagmain' in d){tagMain();return}
- if(b.classList.contains('fg')){if(dragged){dragged=false;return}if(openFg){closeFg();return}profile(d.rn);return}
+ if(b.classList.contains('fg')){if(rowLpFired){rowLpFired=false;return}if(dragged){dragged=false;return}if(openFg){closeFg();return}profile(d.rn);return}
+ if(d.actc){close();doCall(d.actc);return}
+ if(d.actt){close();doText(d.actt);return}
+ if(d.actx){close();doText(d.actx,true);return}
+ if(d.acte){close();profile(d.acte);setTimeout(()=>document.querySelector('.ptop [data-edit]')?.click(),60);return}
+ if(d.actf){close();const p=byRn(d.actf);if(await setGroup(p,'contactGroups/starred',!p.fav)){p.fav=!p.fav;ls.set('cache',P);toast(p.fav?'Added to Favorites':'Removed from Favorites')}render();return}
  if(d.swc){closeFg();sel=new Set([d.swc]);labelSheet();return}
  if(d.swz){closeFg();const p=byRn(d.swz);const t=new Date(today());t.setDate(t.getDate()+30);p.snooze=ymd(t);render();if(await saveP(p,'clientData'))toast('Check-ins snoozed 30 days');return}
  if(d.swd){closeFg();delSheet(d.swd);return}
@@ -774,7 +799,7 @@ document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .t
  else if('cnew' in d){open(`<h3 style="margin:0 0 4px;font-size:22px">New circle</h3><form id="cnf"><label class="f" for="cnn">Name</label><input class="in" id="cnn" placeholder="e.g. Worship team" required maxlength="40"><div class="row" style="margin-top:16px"><button class="btn">Create</button><button type="button" class="btn ghost" data-close>Cancel</button></div></form>`)}
  else if(d.ncc){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on)}
  else if(d.hidc){const n=d.hidc;const cur=circleNames(true).filter(isHidC);hidC=cur.includes(n)?cur.filter(x=>x!==n):cur.concat(n);ls.set('hidc',hidC);P.forEach(recalc);render()}
- else if(d.allmine!=null&&d.allmine!==''){allMine=d.allmine==='1';ls.set('allmine',allMine);if(tab==='a')filt='all';render();toast(allMine?'All tab: my circles only':'All tab: everyone')}
+ else if(d.allmine!=null&&d.allmine!==''){allMine=d.allmine==='1';ls.set('allmine',allMine);if(tab==='a')filt='all';render()}
  else if(d.txm){txm=d.txm;ls.set('txm',txm);render()}
  else if(d.theme){theme=d.theme;ls.set('theme',theme);applyTheme();render()}
  else if(d.newslot!=null&&d.newslot!==''){const i=+d.newslot;customs[i]={name:'Custom '+(i+1),c:curColors()};ls.set('customs',customs);theme='c'+(i+1);ls.set('theme',theme);applyTheme();render();toast('Saved as Custom '+(i+1))}
@@ -799,6 +824,10 @@ let lpT=null,lpFired=false;
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-text]');if(!b)return;lpFired=false;clearTimeout(lpT);const rn=b.dataset.text;lpT=setTimeout(()=>{lpFired=true;navigator.vibrate?.(10);doText(rn,true)},480)});
 ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,()=>clearTimeout(lpT),true));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-text]'))e.preventDefault()});
+/* Gmail app deep links (fall back to web if the app isn't installed) */
+function openApp(app,web){let gone=false;const v=()=>{if(document.hidden)gone=true};document.addEventListener('visibilitychange',v);location.href=app;setTimeout(()=>{document.removeEventListener('visibilitychange',v);if(!gone&&!document.hidden&&web)location.href=web},1400)}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-gm],a[data-gmto]');if(!a||!isIOS)return;e.preventDefault();
+ if(a.dataset.gm)openApp('googlegmail:///cv='+a.dataset.gm+'/accountId=1&create-new-tab',a.href);else openApp('googlegmail://co?to='+encodeURIComponent(a.dataset.gmto),'mailto:'+a.dataset.gmto)},true);
 let tmr;document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.ccol){const i=+t.dataset.slot;customs[i].c[t.dataset.ccol]=t.value;ls.set('customs',customs);applyTheme();const v=$('cv-'+t.dataset.ccol);if(v)v.textContent=t.value;return}
  if(t.dataset.cname!=null){const i=+t.dataset.cname;customs[i].name=t.value||('Custom '+(i+1));ls.set('customs',customs);return}
@@ -834,9 +863,13 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='ef')return;e.prev
 document.addEventListener('submit',async e=>{if(e.target.id!=='nf')return;e.preventDefault();const n=$('nn').value.trim();if(!n)return;
  const cs=[...document.querySelectorAll('#ncl [data-ncc][aria-pressed=true]')].map(x=>x.dataset.ncc).filter(c=>groups[c]),ph=$('np').value.trim(),em=$('ne').value.trim(),hook=$('nh').value.trim();
  const parts=n.split(/\s+/);const person={names:[{givenName:parts[0],familyName:parts.slice(1).join(' ')}],clientData:[{key:'lcrm',value:JSON.stringify({every:0,last:null,hook,log:[{d:ymd(today()),k:'Added',x:''}]})}]};
- if(ph)person.phoneNumbers=[{value:ph}];if(em)person.emailAddresses=[{value:em}];{const st=$('nast').value.trim(),ci=$('naci').value.trim(),rg=$('narg').value.trim(),pc=$('napc').value.trim();if(st||ci||rg||pc)person.addresses=[{streetAddress:st,city:ci,region:rg,postalCode:pc,type:'home'}];const nt=$('nnt').value.trim();if(nt)person.biographies=[{value:nt,contentType:'TEXT_PLAIN'}]}
+ if(ph)person.phoneNumbers=[{value:ph}];if(em)person.emailAddresses=[{value:em}];{const st=$('nast').value.trim(),ci=$('naci').value.trim(),rg=$('narg').value.trim(),pc=$('napc').value.trim();if(st||ci||rg||pc)person.addresses=[{streetAddress:st,city:ci,region:rg,postalCode:pc,type:'home'}];const nw=$('nw').value.trim();if(nw)person.urls=[{value:nw,type:'homePage'}];const nt=$('nnt').value.trim();if(nt)person.biographies=[{value:nt,contentType:'TEXT_PLAIN'}]}
  if(cs.length)person.memberships=cs.map(c=>({contactGroupMembership:{contactGroupResourceName:groups[c]}}));
- try{const r=await api(`people:createContact?personFields=${FIELDS}`,{method:'POST',body:JSON.stringify(person)});P.push(norm(r));ls.set('cache',P);close();render();toast('Saved to Google Contacts')}catch(x){if(x.message!=='auth')toast('Could not save: '+x.message.slice(0,50))}});
+ const sb=e.target.querySelector('button.btn:not(.ghost)');sb.disabled=true;sb.innerHTML='<span class="spin"></span>Saving…';e.target.style.opacity=.6;e.target.style.pointerEvents='none';
+ try{const r=await api(`people:createContact?personFields=${FIELDS}`,{method:'POST',body:JSON.stringify(person)});const np=norm(r);P.push(np);ls.set('cache',P);
+  $('box').innerHTML=`<div class="saved-ok"><div class="ck">✓</div><b style="font-size:19px">${esc(np.n)} saved</b><span style="color:var(--mute);font-size:14px">Added to Google Contacts${cs.length?' · '+esc(cs.join(', ')):''}</span></div>`;navigator.vibrate?.(15);
+  render();setTimeout(()=>{close();render();const el=[...document.querySelectorAll('.fg')].find(x=>x.dataset.rn===np.rn);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash')}},1100)}
+ catch(x){sb.disabled=false;sb.textContent='Save to Google';e.target.style.opacity='';e.target.style.pointerEvents='';if(x.message!=='auth')toast('Could not save: '+x.message.slice(0,50))}});
 $('addBtn').addEventListener('click',addSheet);
 $('qx').addEventListener('click',()=>{const i=$('q');i.value='';q='';$('qx').hidden=true;render();i.focus()});
 sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
