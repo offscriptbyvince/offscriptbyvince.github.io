@@ -318,13 +318,15 @@ html[data-look=b] #list .sw{margin:6px 14px;border-radius:22px;border:1px solid 
 html[data-look=b] .letter{background:transparent;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 html[data-look=b] .av{border-radius:50%;box-shadow:0 0 0 2px var(--rim)}
 html[data-look=b] .sheet.open{background:rgb(0 0 0/.12)}
-html[data-look=b] .box{margin:0 8px calc(env(safe-area-inset-bottom) + 8px);width:min(544px,calc(100% - 16px));border-radius:34px;background:light-dark(rgb(250 250 253/.72),rgb(24 24 30/.72));-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),0 20px 60px rgb(0 0 0/.25)}
+html[data-look=b] .box{margin:0 8px calc(env(safe-area-inset-bottom) + 8px);width:min(544px,calc(100% - 16px));border-radius:34px;background:light-dark(rgb(246 247 251/.93),rgb(22 22 28/.93));-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),0 20px 60px rgb(0 0 0/.25)}
 html[data-look=b].sheet-on .app{transform:scale(.95);filter:blur(2px) brightness(.9);border-radius:36px}
 html[data-look=b] .fields,html[data-look=b] .glance,html[data-look=b] .about,html[data-look=b] .acc{background:var(--tile);border:1px solid var(--rim);border-radius:24px;box-shadow:inset 0 1px 0 var(--rim)}
 html[data-look=b] .btn{border-radius:999px;box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 6px 18px color-mix(in srgb,var(--teal) 35%,transparent)}
 html[data-look=b] .btn.ghost{background:var(--glass);color:var(--ink);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim)}
 html[data-look=b] .chip{border-radius:999px;background:var(--glass);border:1px solid var(--rim)}
-html[data-look=b] .qa2 button,html[data-look=b] .qa button{border-radius:20px;background:var(--glass);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim)}
+html[data-look=b] .bbar,html[data-look=b] .sbtn,html[data-look=b] .stick,html[data-look=b] .ptabs,html[data-look=b] .ibar{background:light-dark(rgb(248 248 252/.99),rgb(26 26 32/.99));-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
+html[data-look=b] .bbar,html[data-look=b] .sbtn{border-top:1px solid var(--rim);box-shadow:0 -6px 20px rgb(0 0 0/.06)}
+html[data-look=b] .stick{border-bottom:1px solid var(--rim)}
 html[data-look=b] .toast{background:rgb(20 20 24/.7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgb(255 255 255/.15)}
 @media (prefers-reduced-motion:reduce){html[data-motion] *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 html[data-motion] #list .sw .bg{opacity:0;transition:opacity .15s}html[data-motion] #list .sw:has(.fg[style*=translate]) .bg{opacity:1}
