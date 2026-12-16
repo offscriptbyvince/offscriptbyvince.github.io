@@ -1,8 +1,10 @@
-const C='contacts-v17';
+const C='contacts-v18';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./manifest.webmanifest'])));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
- if(e.request.method!=='GET'||u.origin!==location.origin)return;
- e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(e.request,{ignoreSearch:true});
-  const net=fetch(e.request).then(r=>{if(r.ok)c.put(e.request,r.clone());return r}).catch(()=>hit);
-  return hit||net}));});
+if(e.request.method!=='GET'||u.origin!==location.origin)return;
+const page=e.request.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('.html');
+e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(e.request,{ignoreSearch:true});
+const net=fetch(e.request,page?{cache:'no-store'}:{}).then(r=>{if(r.ok)c.put(e.request,r.clone());return r}).catch(()=>hit);
+if(page)return Promise.race([net,new Promise(r=>setTimeout(()=>r(hit||net),3500))]);
+return hit||net}));});
