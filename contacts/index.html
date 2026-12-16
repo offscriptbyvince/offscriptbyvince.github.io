@@ -151,7 +151,8 @@ textarea{min-height:80px;resize:vertical}.in{min-height:46px}
 body{background:var(--bg)}
 header{background:var(--card);border-bottom:0}
 h1{font-weight:900;font-size:36px;color:var(--hd);letter-spacing:-.02em}
-.add{border-radius:50%;background:var(--hd);color:var(--card)}
+.add{border-radius:50%;background:var(--teal);color:var(--onacc);position:fixed;right:max(16px,calc(50vw - 264px));bottom:calc(env(safe-area-inset-bottom) + 74px);width:58px;height:58px;font-size:30px;z-index:7;box-shadow:0 8px 22px rgb(0 0 0/.22)}.add[hidden]{display:none}
+.scrollv{padding-bottom:84px}
 .search{border-radius:12px;background:var(--tile)}
 .btn{border-radius:12px;color:var(--onacc)}.btn.ghost{color:var(--ink);border-color:var(--line)}.btn.sm{border-radius:10px}
 .chip{border-radius:999px;border-color:var(--line);background:var(--tile);color:var(--ink)}.chip[aria-pressed=true]{background:var(--hd);color:var(--card);border-color:var(--hd)}
@@ -493,7 +494,7 @@ async function tagMain(){if(!hasTok()){signIn();return}const prog=$('iprog');con
 const TT={c:['Focus','Who to reach today'],a:['All contacts',''],b:['Circles',"Who's warm, cooling or overdue"],s:['Settings','']};
 function azi(){const z=$('azi');if(!z)return;const on=tab==='a'&&!selMode&&filt!=='dups'&&P.length>20;z.hidden=!on;if(on&&!z.innerHTML)z.innerHTML='ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(c=>`<span data-l="${c}">${c}</span>`).join('')}
 function render(){$('list').innerHTML=V[tab]();document.querySelectorAll('[data-tab]').forEach(b=>b.closest('nav')&&b.setAttribute('aria-current',b.dataset.tab===tab));
- $('ttl').textContent=TT[tab][0];if(!busy)$('sub').textContent=tab==='a'?(allMine?P.filter(p=>(p.cs||[]).length).length+' in your circles':P.length+' people'):tab==='a'?P.length+' people':TT[tab][1];$('sbox').hidden=tab==='s';$('qx').hidden=!$('q').value;updBulk();azi()}
+ $('ttl').textContent=TT[tab][0];if(!busy)$('sub').textContent=tab==='a'?(allMine?P.filter(p=>(p.cs||[]).length).length+' in your circles':P.length+' people'):tab==='a'?P.length+' people':TT[tab][1];$('sbox').hidden=tab==='s';$('qx').hidden=!$('q').value;updBulk();azi();$('addBtn').hidden=tab==='s'||selMode}
 
 /* ---------- A–Z index ---------- */
 let scrub=false;function scrubTo(e){const el=document.elementFromPoint(e.clientX,e.clientY);const l=el&&el.dataset&&el.dataset.l;if(!l)return;const b=$('azb');b.textContent=l;b.style.opacity=1;b.style.top=(e.clientY-28)+'px';
@@ -699,6 +700,8 @@ function addSheet(){if(!hasTok()){toast('Sign in with Google first');return}
  <label class="f" for="np">Phone</label><input class="in" id="np" type="tel">
  <label class="f" for="ne">Email</label><input class="in" id="ne" type="email" autocapitalize="off">
  <label class="f">Circles <small style="color:var(--mute)">· pick any</small></label><div class="chips" id="ncl">${circleNames().map(c=>`<button type="button" class="chip" data-ncc="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('')||'<span style="color:var(--mute);font-size:14px">No circles yet</span>'}</div>
+ <label class="f" for="nast">Address</label><input class="in" id="nast" placeholder="Street" autocomplete="off"><div style="display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:6px;margin-top:6px"><input class="in" id="naci" placeholder="City"><input class="in" id="narg" placeholder="State"><input class="in" id="napc" placeholder="ZIP" inputmode="numeric"></div>
+ <label class="f" for="nnt">Notes</label><textarea id="nnt" placeholder="Anything to remember — shows on your iPhone too" style="min-height:80px"></textarea>
  <label class="f" for="nh">Ask about next time</label><input class="in" id="nh" placeholder="e.g. the new job">
  <div class="row" style="margin-top:16px"><button class="btn">Save to Google</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form>`)}
 
@@ -814,7 +817,8 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='ef')return;e.prev
 document.addEventListener('submit',async e=>{if(e.target.id!=='nf')return;e.preventDefault();const n=$('nn').value.trim();if(!n)return;
  const cs=[...document.querySelectorAll('#ncl [data-ncc][aria-pressed=true]')].map(x=>x.dataset.ncc).filter(c=>groups[c]),ph=$('np').value.trim(),em=$('ne').value.trim(),hook=$('nh').value.trim();
  const parts=n.split(/\s+/);const person={names:[{givenName:parts[0],familyName:parts.slice(1).join(' ')}],clientData:[{key:'lcrm',value:JSON.stringify({every:0,last:null,hook,log:[{d:ymd(today()),k:'Added',x:''}]})}]};
- if(ph)person.phoneNumbers=[{value:ph}];if(em)person.emailAddresses=[{value:em}];if(cs.length)person.memberships=cs.map(c=>({contactGroupMembership:{contactGroupResourceName:groups[c]}}));
+ if(ph)person.phoneNumbers=[{value:ph}];if(em)person.emailAddresses=[{value:em}];{const st=$('nast').value.trim(),ci=$('naci').value.trim(),rg=$('narg').value.trim(),pc=$('napc').value.trim();if(st||ci||rg||pc)person.addresses=[{streetAddress:st,city:ci,region:rg,postalCode:pc,type:'home'}];const nt=$('nnt').value.trim();if(nt)person.biographies=[{value:nt,contentType:'TEXT_PLAIN'}]}
+ if(cs.length)person.memberships=cs.map(c=>({contactGroupMembership:{contactGroupResourceName:groups[c]}}));
  try{const r=await api(`people:createContact?personFields=${FIELDS}`,{method:'POST',body:JSON.stringify(person)});P.push(norm(r));ls.set('cache',P);close();render();toast('Saved to Google Contacts')}catch(x){if(x.message!=='auth')toast('Could not save: '+x.message.slice(0,50))}});
 $('addBtn').addEventListener('click',addSheet);
 $('qx').addEventListener('click',()=>{const i=$('q');i.value='';q='';$('qx').hidden=true;render();i.focus()});
