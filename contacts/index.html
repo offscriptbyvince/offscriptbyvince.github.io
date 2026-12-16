@@ -248,6 +248,9 @@ nav.tabs{background:var(--card)}nav.tabs button[aria-current=true]{color:var(--h
 .qrbox{display:grid;place-items:center;background:#fff;border-radius:18px;padding:16px;margin:16px auto;width:min(78vw,300px);aspect-ratio:1}.qrbox svg{width:100%;height:100%}
 .dupban{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:1px dashed var(--teal);background:none;border-radius:14px;padding:10px 12px;margin:0 0 12px;font:inherit;font-size:14px;color:var(--ink)}.dupban .go{color:var(--teal);font-weight:700;white-space:nowrap}
 .mrow{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.mrow:first-child{border-top:0}.mrow>input{width:20px;height:20px;margin-top:2px;accent-color:var(--teal)}.mbody{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mbody span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}.mbody .mm{font-size:12px}.mkeep{font-size:12px;color:var(--mute);white-space:nowrap;display:flex;align-items:center;gap:4px}.mkeep input{accent-color:var(--teal)}
+.aihead{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}.aibtn{border:1px solid var(--teal);background:none;color:var(--teal);font:inherit;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px}
+.draft.ai{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,var(--card))}.draft.ai small{color:var(--teal)}.aimore{border:0;background:none;color:var(--teal);font:inherit;font-weight:700;font-size:13px;padding:2px 0 10px}
+.aiload{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;padding:12px 0}.aierr{color:#c0392b;font-size:14px;margin:6px 0 10px}
 /* settings: manage circles */
 .mcl{margin-top:8px}.mc{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.mc:first-child{border-top:0}
 .mn{flex:1}.mn b{display:block;font-size:15px;font-weight:600;color:var(--ink)}.mn small{font-size:12px;color:var(--mute)}
@@ -264,6 +267,85 @@ nav.tabs{background:var(--card)}nav.tabs button[aria-current=true]{color:var(--h
 .crow input[type=color]{width:46px;height:34px;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--card)}.crow code{font-size:12px;color:var(--mute)}
 @media(max-width:380px){.presets{grid-template-columns:repeat(3,minmax(0,1fr))}.qa2{gap:8px}}
 @media(prefers-reduced-motion:reduce){.box.full{animation:none}.stick{transition:none}}
+
+
+/* ===== Motion + Glass style ===== */
+html[data-motion]{--spring:cubic-bezier(.32,.72,0,1);--ease:cubic-bezier(.2,.8,.2,1)}
+html[data-look=b] body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;background:#000}
+html[data-look=b] h1{letter-spacing:-.03em;font-family:-apple-system,"SF Pro Display",system-ui,sans-serif}
+html[data-motion] .app{transition:transform .5s var(--spring),border-radius .5s var(--spring),filter .5s var(--spring);transform-origin:50% 0;will-change:transform}
+html[data-motion].sheet-on .app{transform:scale(.92) translateY(calc(env(safe-area-inset-top) + 8px));border-radius:18px;overflow:hidden;filter:brightness(.72)}
+/* sheet animates in and out */
+html[data-motion] .sheet{display:flex;visibility:hidden;pointer-events:none;background:rgb(0 0 0/0);transition:background .45s var(--spring),visibility 0s linear .5s}
+html[data-motion] .sheet.open{visibility:visible;pointer-events:auto;background:rgb(0 0 0/.28);transition:background .45s var(--spring),visibility 0s}
+html[data-motion] .box{transform:translateY(105%);transition:transform .52s var(--spring);will-change:transform;border-top:0;border-radius:14px 14px 0 0;box-shadow:0 -10px 40px rgb(0 0 0/.18)}
+html[data-motion] .sheet.open .box{transform:translateY(0)}
+html[data-motion] .box.dragging{transition:none}
+html[data-motion] .box::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:-10px auto 10px;opacity:.9}
+/* press feedback */
+html[data-motion] button,html[data-motion] .fg,html[data-motion] a.btn{transition:transform .25s var(--spring),background-color .2s,opacity .2s}
+html[data-motion] button:active:not(.fg):not([disabled]),html[data-motion] a.btn:active{transform:scale(.95)}
+html[data-motion] .fg:active{background:color-mix(in srgb,var(--ink) 6%,var(--card))}
+/* dynamic-island toast */
+html[data-motion] .toast{top:calc(env(safe-area-inset-top) + 8px);bottom:auto;background:#000;color:#fff;border-radius:999px;padding:11px 18px;opacity:0;transform:translateX(-50%) scale(.6,.5);transform-origin:50% 0;transition:transform .55s var(--spring),opacity .3s;box-shadow:0 8px 30px rgb(0 0 0/.35);max-width:86vw}
+html[data-motion] .toast.show{opacity:1;transform:translateX(-50%) scale(1)}
+/* list entrance */
+@keyframes lkIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+html[data-motion] .lk-enter>*{animation:lkIn .45s var(--spring) both}
+/* avatar morph ghost */
+.lk-ghost{position:fixed;z-index:60;pointer-events:none;border-radius:50%;overflow:hidden}
+/* accordions */
+html[data-motion] .acc .accb{animation:lkIn .35s var(--spring)}
+html[data-motion] .acch .chev{transition:transform .4s var(--spring)}
+/* small nav title for collapsing large title */
+.lk-mini{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);text-align:center;font-weight:600;font-size:17px;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .3s var(--spring);pointer-events:none}
+html[data-motion] header{position:relative;transition:background .3s}
+html[data-motion] header .top h1{transform-origin:0 50%;transition:transform .3s var(--spring),opacity .2s}
+html[data-motion].lk-scrolled header .lk-mini{opacity:1;transform:none}
+html[data-motion].lk-scrolled header .top h1{opacity:0;transform:scale(.92) translateY(-4px)}
+/* ---------- B · Liquid Glass (iOS 26) ---------- */
+html[data-look=b]{--bg:transparent !important;--card:transparent !important;--tile:light-dark(rgb(255 255 255/.55),rgb(40 40 46/.5)) !important;--ink:light-dark(#0b0b10,#f5f5f7) !important;--mute:light-dark(#5d5d66,#a1a1aa) !important;--line:light-dark(rgb(255 255 255/.6),rgb(255 255 255/.12)) !important;--teal:light-dark(#0071e3,#2997ff) !important;--blue:light-dark(#0071e3,#2997ff) !important;--onacc:#fff !important;--glass:light-dark(rgb(255 255 255/.5),rgb(30 30 36/.45)) !important;--rim:light-dark(rgb(255 255 255/.85),rgb(255 255 255/.18)) !important}
+html[data-look=b] body{background:light-dark(#e9ecf5,#07070b)}
+html[data-look=b] .app{border:0;background:radial-gradient(60% 40% at 15% 10%,light-dark(#c9d8ff,#1d2a55) 0,transparent 70%),radial-gradient(50% 35% at 90% 30%,light-dark(#ffd9ec,#4a1d3d) 0,transparent 70%),radial-gradient(70% 45% at 50% 100%,light-dark(#d5fff1,#0d3b35) 0,transparent 70%),light-dark(#f4f5fa,#0a0a0f);background-attachment:fixed}
+html[data-look=b] header{background:transparent;border:0}
+html[data-look=b] .search{background:var(--glass);border:1px solid var(--rim);border-radius:999px;-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:inset 0 1px 0 var(--rim),0 4px 18px rgb(0 0 0/.06)}
+html[data-look=b] .add{border-radius:50%;background:linear-gradient(180deg,color-mix(in srgb,var(--teal) 82%,#fff),var(--teal));color:#fff;border:1px solid rgb(255 255 255/.5);box-shadow:inset 0 1px 0 rgb(255 255 255/.6),0 10px 28px color-mix(in srgb,var(--teal) 45%,transparent);bottom:calc(env(safe-area-inset-bottom) + 86px)}
+html[data-look=b] .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(92vw,420px);padding:6px;gap:2px;border-radius:999px;border:1px solid var(--rim);background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);box-shadow:inset 0 1px 0 var(--rim),0 12px 40px rgb(0 0 0/.16);z-index:15}
+html[data-look=b] .tabs button{min-height:52px;border-radius:999px;position:relative;z-index:1;font-size:11px}
+html[data-look=b] .tabs .lk-pill{position:absolute;top:6px;bottom:6px;left:6px;border-radius:999px;background:light-dark(rgb(255 255 255/.85),rgb(255 255 255/.14));box-shadow:0 2px 10px rgb(0 0 0/.08),inset 0 1px 0 var(--rim);transition:transform .55s var(--spring),width .55s var(--spring);z-index:0}
+html[data-look=b] .scrollv{padding-bottom:96px}
+html[data-look=b] #list .sw{margin:6px 14px;border-radius:22px;border:1px solid var(--rim);background:transparent;box-shadow:0 4px 16px rgb(0 0 0/.05)}html[data-look=b] #list .fg{background:light-dark(rgb(255 255 255/.62),rgb(40 40 46/.62));-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:inset 0 1px 0 var(--rim)}
+html[data-look=b] .letter{background:transparent;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html[data-look=b] .av{border-radius:50%;box-shadow:0 0 0 2px var(--rim)}
+html[data-look=b] .sheet.open{background:rgb(0 0 0/.12)}
+html[data-look=b] .box{margin:0 8px calc(env(safe-area-inset-bottom) + 8px);width:min(544px,calc(100% - 16px));border-radius:34px;background:light-dark(rgb(250 250 253/.72),rgb(24 24 30/.72));-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),0 20px 60px rgb(0 0 0/.25)}
+html[data-look=b].sheet-on .app{transform:scale(.95);filter:blur(2px) brightness(.9);border-radius:36px}
+html[data-look=b] .fields,html[data-look=b] .glance,html[data-look=b] .about,html[data-look=b] .acc{background:var(--tile);border:1px solid var(--rim);border-radius:24px;box-shadow:inset 0 1px 0 var(--rim)}
+html[data-look=b] .btn{border-radius:999px;box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 6px 18px color-mix(in srgb,var(--teal) 35%,transparent)}
+html[data-look=b] .btn.ghost{background:var(--glass);color:var(--ink);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim)}
+html[data-look=b] .chip{border-radius:999px;background:var(--glass);border:1px solid var(--rim)}
+html[data-look=b] .qa2 button,html[data-look=b] .qa button{border-radius:20px;background:var(--glass);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim)}
+html[data-look=b] .toast{background:rgb(20 20 24/.7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgb(255 255 255/.15)}
+@media (prefers-reduced-motion:reduce){html[data-motion] *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html[data-motion] #list .sw .bg{opacity:0;transition:opacity .15s}html[data-motion] #list .sw:has(.fg[style*=translate]) .bg{opacity:1}
+.lk-pill{position:absolute;display:none}html[data-look=b] .tabs .lk-pill{display:block}
+html[data-look=b] .tabs{display:grid}
+/* Apple-style segmented controls & chips */
+html[data-look=b] .seg{background:light-dark(rgb(118 118 128/.12),rgb(118 118 128/.24));border:0;border-radius:10px;padding:2px;gap:0}
+html[data-look=b] .seg button{border:0;border-radius:8px;background:none;color:var(--ink);font-weight:500;min-height:32px;transition:background .3s var(--spring),box-shadow .3s}
+html[data-look=b] .seg button[aria-pressed=true]{background:light-dark(#fff,#636366);color:var(--ink);font-weight:600;box-shadow:0 3px 8px rgb(0 0 0/.12),0 0 0 .5px rgb(0 0 0/.04)}
+html[data-look=b] .chip[aria-pressed=true]{background:var(--teal);color:var(--onacc,#fff);border-color:transparent}
+html[data-look=b] .seg{background:var(--glass);border:1px solid var(--rim);border-radius:999px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html[data-look=b] .seg button{border-radius:999px}
+/* swipe colors: right = Phone green, left = iMessage blue */
+html .sw .bg{background:linear-gradient(180deg,#4cd964,#30c552)}html .sw .bg.text{background:linear-gradient(180deg,#3d9bff,#0a7aff)}
+/* 3D press-and-hold */
+html[data-motion] .sw.pressing .fg,html[data-motion] [data-text].pressing{transform:scale(.955);transition:transform .45s cubic-bezier(.3,.7,.4,1);filter:brightness(.97)}
+html[data-motion] .sw.popped .fg{animation:lkPopRow .5s var(--spring)}
+@keyframes lkPopRow{0%{transform:scale(.955)}40%{transform:scale(1.02)}100%{transform:none}}
+@keyframes lkPop3d{0%{transform:perspective(900px) translateY(70px) scale(.88) rotateX(14deg);opacity:.4}55%{transform:perspective(900px) translateY(-8px) scale(1.012) rotateX(-1.5deg);opacity:1}78%{transform:perspective(900px) translateY(2px) scale(.998) rotateX(.4deg)}100%{transform:perspective(900px) translateY(0) scale(1) rotateX(0)}}
+html[data-motion] .sheet.open .box.pop3d{animation:lkPop3d .62s cubic-bezier(.2,.9,.25,1) both;transform-origin:50% 100%}
+html.sheet-on body{background:#000}
 
 </style>
 </head>
@@ -286,6 +368,57 @@ nav.tabs{background:var(--card)}nav.tabs button[aria-current=true]{color:var(--h
 <div class="toptap" id="toptap" aria-hidden="true"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Contact"><div class="box" id="box"></div></div>
 <div class="toast" id="toast"></div>
+<script>
+/* ===== Motion layer: card sheets, avatar morph, pull to dismiss, 3D press ===== */
+(()=>{const H=document.documentElement,$=id=>document.getElementById(id);
+H.dataset.motion='1';
+/* sheet state -> card-stack on html */
+const sheet=$('sheet'),box=$('box');
+new MutationObserver(()=>{H.classList.toggle('sheet-on',sheet.classList.contains('open'));if(!sheet.classList.contains('open'))box.style.transform=''}).observe(sheet,{attributes:true,attributeFilter:['class']});
+/* avatar morph: remember the tapped row's avatar, fly it into the hero */
+let from=null;
+document.addEventListener('pointerdown',e=>{const r=e.target.closest('.fg,.fav,[data-open]');const a=r&&r.querySelector('.av');from=a?{rect:a.getBoundingClientRect(),el:a}:null},true);
+new MutationObserver(()=>{if(!H.dataset.motion||!from)return;const hero=box.querySelector('.phero .av');if(!hero)return;const f=from;from=null;
+ requestAnimationFrame(()=>{const to=hero.getBoundingClientRect();if(!to.width)return;const g=f.el.cloneNode(true);g.classList.add('lk-ghost');Object.assign(g.style,{left:f.rect.left+'px',top:f.rect.top+'px',width:f.rect.width+'px',height:f.rect.height+'px',margin:0});
+  document.body.appendChild(g);hero.style.opacity='0';
+  const dur=520,boxT=box.getBoundingClientRect().top;
+  const anim=g.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${to.left-f.rect.left+(to.width-f.rect.width)/2}px,${to.top-f.rect.top+(to.height-f.rect.height)/2}px) scale(${to.width/f.rect.width})`}],{duration:dur,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'});
+  anim.onfinish=()=>{hero.style.opacity='';g.remove()};setTimeout(()=>{hero.style.opacity='';g.remove()},dur+200)});
+ /* Studio glow color from avatar */
+ const c=getComputedStyle(hero).getPropertyValue('--c')||getComputedStyle(hero).backgroundColor;box.style.setProperty('--glow',(c&&c.trim()?c.trim():'#ff9f0a')+'66')}).observe(box,{childList:true});
+/* swipe down (or right in Studio) to dismiss */
+let drag=null;
+box.addEventListener('touchstart',e=>{const t=e.touches[0];const studio=false;if(!studio&&box.scrollTop>0)return;if(studio&&t.clientX>32)return;if(e.target.closest('input,textarea,select,.ford,.azi'))return;drag={x:t.clientX,y:t.clientY,d:0,studio,go:false}},{passive:true});
+box.addEventListener('touchmove',e=>{if(!drag)return;const t=e.touches[0];const d=drag.studio?t.clientX-drag.x:t.clientY-drag.y;if(!drag.go){if(Math.abs(d)<8)return;if(d<0||(!drag.studio&&Math.abs(t.clientX-drag.x)>Math.abs(d))){drag=null;return}drag.go=true;box.classList.add('dragging')}
+ drag.d=d;const rb=d<0?0:d;box.style.transform=drag.studio?`translateX(${rb}px)`:`translateY(${rb}px)`;if(e.cancelable)e.preventDefault()},{passive:false});
+box.addEventListener('touchend',()=>{if(!drag)return;const d=drag.d,go=drag.go,st=drag.studio;drag=null;box.classList.remove('dragging');if(!go)return;
+ if(d>(st?90:120)){box.style.transform='';const c=box.querySelector('[data-close]');if(c)c.click();else sheet.classList.remove('open')}else box.style.transform=''});
+/* 3D press-and-hold */
+let prT=null,prEl=null,popNext=0;
+const prOff=()=>{clearTimeout(prT);if(prEl){prEl.classList.remove('pressing');prEl=null}};
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-text]')||e.target.closest('.sw');if(!el||e.target.closest('.acts'))return;prOff();prT=setTimeout(()=>{prEl=el;el.classList.add('pressing')},140)},true);
+['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,prOff,true));
+document.addEventListener('pointermove',e=>{if(prEl&&(Math.abs(e.movementX)>3||Math.abs(e.movementY)>3))prOff()},true);
+window.lkPop=()=>{popNext=Date.now();if(prEl){const el=prEl;el.classList.remove('pressing');el.classList.add('popped');setTimeout(()=>el.classList.remove('popped'),520);prEl=null}
+ setTimeout(()=>{if(!sheet.classList.contains('open'))return;box.classList.remove('pop3d');void box.offsetWidth;box.classList.add('pop3d');setTimeout(()=>box.classList.remove('pop3d'),700)},0)};
+
+/* list entrance on tab change + collapsing title */
+const list=$('list');let enter=false;
+document.addEventListener('click',e=>{if(e.target.closest('nav [data-tab]'))enter=true},true);
+new MutationObserver(()=>{if(!enter)return;enter=false;list.classList.remove('lk-enter');void list.offsetWidth;[...list.children].slice(0,14).forEach((c,i)=>c.style.animationDelay=(i*28)+'ms');list.classList.add('lk-enter');setTimeout(()=>list.classList.remove('lk-enter'),900);placePill()}).observe(list,{childList:true});
+const hdr=document.querySelector('header'),mini=document.createElement('div');mini.className='lk-mini';hdr.appendChild(mini);
+const sv=$('sv');sv.addEventListener('scroll',()=>{mini.textContent=$('ttl').textContent;H.classList.toggle('lk-scrolled',sv.scrollTop>36)},{passive:true});
+/* Glass: sliding selection pill in the tab bar */
+const tabs=document.querySelector('nav.tabs');const pill=document.createElement('span');pill.className='lk-pill';tabs.prepend(pill);
+function placePill(now){const cur=localStorage.getItem('lcrm.tab')||'';const bs=[...tabs.querySelectorAll('button[data-tab]')];let on=bs.find(b=>b.getAttribute('aria-current')==='true'||b.classList.contains('on')||b.getAttribute('aria-selected')==='true');
+ if(!on){const t=(typeof tab!=='undefined')?tab:null;on=bs.find(b=>b.dataset.tab===t)||bs[0]}const r=on.getBoundingClientRect(),p=tabs.getBoundingClientRect();
+ if(now)pill.style.transition='none';pill.style.width=r.width+'px';pill.style.transform=`translateX(${r.left-p.left-6}px)`;if(now)requestAnimationFrame(()=>pill.style.transition='')}
+tabs.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const r=b.getBoundingClientRect(),p=tabs.getBoundingClientRect();pill.style.width=r.width+'px';pill.style.transform=`translateX(${r.left-p.left-6}px)`});
+addEventListener('resize',()=>placePill(true));
+window.lkPlacePill=placePill;setTimeout(()=>placePill(true),300);
+})();
+
+</script>
 <script>
 {
 /* ---------- config & storage ---------- */
@@ -310,6 +443,7 @@ let sel=new Set(),selMode=false,filt='all',lastList=[];
 let tab=ls.get('tab','c'), mode=ls.get('mode','system'), swap=false,lsw=(ls.get('lswv2',false)?ls.get('lswipe','text'):(ls.set('lswv2',true),ls.set('lswipe','text'),'text')), q='', busy=false;
 
 /* ---------- theme ---------- */
+let look=ls.get('look','classic');const applyLook=()=>{if(look==='glass')document.documentElement.dataset.look='b';else delete document.documentElement.dataset.look;window.lkPlacePill&&lkPlacePill(true)};
 const THEMES={auto:{name:'Contacts app',light:{bg:'#ffe3dc',card:'#fff8f5',tile:'#ffe3dc',hd:'#1a1817',ink:'#1a1817',mute:'#6b5f5a',line:'#f0cfc6',acc:'#0d7680',acc2:'#2f4fc4',alert:'#990f3d'},dark:{bg:'#1c1512',card:'#2a201c',tile:'#2e2420',hd:'#f6ece8',ink:'#f6ece8',mute:'#b8a8a1',line:'#3d302a',acc:'#3fb3bd',acc2:'#7d97ff',alert:'#ff6b8f'}},
  night:{name:'Off Script night',c:{bg:'#1c1512',card:'#221a17',tile:'#2e2420',hd:'#f6ece8',ink:'#f1e6e1',mute:'#b8a8a1',line:'#3d302a',acc:'#3fb3bd',acc2:'#7d97ff',alert:'#ff6b8f'}},
  midnight:{name:'Midnight gold',c:{bg:'#0c121c',card:'#111926',tile:'#172131',hd:'#e0b25c',ink:'#ebeff6',mute:'#95a2b9',line:'#273550',acc:'#e0b25c',acc2:'#7aa2ff',alert:'#e5766b'}},
@@ -324,7 +458,7 @@ function applyTheme(){const r=document.documentElement.style;['bg','card','tile'
  const m=document.querySelector('meta[name=theme-color]:not([media])')||Object.assign(document.head.appendChild(document.createElement('meta')),{name:'theme-color'});m.content=curColors().card}
 const mq=matchMedia('(prefers-color-scheme: dark)');
 const applyMode=()=>{document.documentElement.dataset.mode=mode==='system'?(mq.matches?'dark':'light'):mode;if(typeof applyTheme==='function')applyTheme()};
-mq.addEventListener?.('change',applyMode);applyMode();applyTheme();
+mq.addEventListener?.('change',applyMode);applyMode();applyTheme();applyLook();
 
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
@@ -459,6 +593,7 @@ const V={
  s(){const seg=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-${k}="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join('')}</div>`;
   return `<div class="set">
   <h3>Google account</h3>${hasTok()?`<p>Signed in. ${P.length} contacts · last synced ${synced?new Date(synced).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'never'}.</p><div class="row" style="margin-top:10px"><button class="btn" data-sync>Sync now</button><button class="btn ghost" data-signout>Sign out</button></div>`:`<p>${cid?'Not signed in.':'Add your client ID below, then sign in.'}</p><div class="row" style="margin-top:10px"><button class="btn" data-signin ${cid?'':'disabled'}>Sign in with Google</button></div>`}
+  <h3>Style</h3>${seg('look',[['classic','Classic'],['glass','Glass']],look)}<p>${look==='glass'?'Glass: see-through cards, a floating tab bar and Apple-style controls. It uses its own colors, so Theme below applies to Classic.':'Classic uses your Theme colors below. Glass is Apple’s newest look, with see-through cards and a floating tab bar.'}</p>
   <h3>Theme</h3><div class="presets">${Object.entries(THEMES).map(([k,t])=>{const c=k==='auto'?t.light:t.c;return `<button class="pre" data-theme="${k}" aria-pressed="${theme===k}"><span class="sw4"><i style="background:${c.card}"></i><i style="background:${c.tile}"></i><i style="background:${c.acc}"></i><i style="background:${c.hd}"></i></span><b>${esc(t.name)}</b></button>`}).join('')}
   ${customs.map((c,i)=>c?`<button class="pre" data-theme="c${i+1}" aria-pressed="${theme==='c'+(i+1)}"><span class="sw4"><i style="background:${c.c.card}"></i><i style="background:${c.c.tile}"></i><i style="background:${c.c.acc}"></i><i style="background:${c.c.hd}"></i></span><b>${esc(c.name)}</b></button>`:`<button class="pre empty" data-newslot="${i}"><span class="sw4"><i></i></span><b>+ Custom ${i+1}</b></button>`).join('')}</div>
   ${theme.startsWith('c')&&customs[+theme.slice(1)-1]?(()=>{const i=+theme.slice(1)-1,c=customs[i];return `<div class="cedit"><label class="f" for="cname">Name</label><input class="in" id="cname" data-cname="${i}" value="${esc(c.name)}" maxlength="24">
@@ -486,6 +621,10 @@ const V={
   <input class="in" type="file" id="ifile" accept=".vcf,.csv,text/vcard,text/x-vcard,text/csv" style="margin-top:10px;padding:10px">
   <div class="row" style="margin-top:10px"><button class="btn" id="ibtn" data-import ${hasTok()?'':'disabled'}>Import</button><button class="btn ghost" data-tagmain ${hasTok()?'':'disabled'}>Label current contacts "From: Gmail"</button></div><p id="iprog" class="sync" style="margin-top:8px">${esc(impMsg)}</p>
   <h3>Install</h3><p>In Safari tap Share → Add to Home Screen. It opens full screen like any app.</p>
+  <h3>AI message ideas</h3><p>${AIKEY||window.__MOCK__?'On. Press and hold <b>Text</b>, then tap <b>✨ Ideas</b> for three messages written from what you know about that person.':'Get three message ideas written from each person’s notes, circles, next step, recent emails and dates. Uses Claude with your own Anthropic API key, which stays on this device only.'}</p>
+  ${AIKEY?`<div class="row"><span style="flex:1;color:var(--mute);font-size:14px">Key saved on this device · ends ${esc(AIKEY.slice(-4))}</span><button class="btn ghost sm" data-aiclear>Remove key</button></div>`:`<input class="in" id="aiKeyIn" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste your Anthropic API key (sk-ant-…)"><div class="row" style="margin-top:8px"><button class="btn sm" data-aisave>Save key</button><a class="btn ghost sm" style="display:inline-flex;align-items:center;text-decoration:none" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Get a key</a></div>`}
+  <label class="f" for="aiSty">How you text <small style="color:var(--mute)">(optional, helps it sound like you)</small></label><textarea class="in" id="aiSty" rows="3" data-aistyle placeholder="e.g. Short and warm. I say “bro” with close friends, use an emoji or two, sign off with “God bless” at church.">${esc(AISTYLE)}</textarea>
+  <p>Only sent when you tap ✨ Ideas: that person’s name, circles, company, how you met, ask-about, next step, open tasks, upcoming event, recent email subjects, last few notes and activity. Each tap costs a fraction of a cent on your Anthropic account.</p>
   <h3>Google client ID</h3><input class="in" id="cidIn" value="${esc(cid)}" placeholder="xxxx.apps.googleusercontent.com" autocapitalize="off" autocorrect="off"><div class="row" style="margin-top:8px"><button class="btn sm" data-savecid>Save client ID</button></div>
   <p>One-time setup in Google Cloud (console.cloud.google.com):</p>
   <ol><li>Create a project and enable the <b>People API</b>.</li><li>OAuth consent screen: External, add your Gmail as a test user.</li><li>Credentials → Create OAuth client ID → Web application.</li><li>Authorized JavaScript origin: <code>${esc(location.origin)}</code></li><li>Authorized redirect URI: <code>${esc(REDIRECT)}</code></li><li>Paste the client ID above.</li></ol>
@@ -568,7 +707,7 @@ document.addEventListener('pointerup',()=>{if(scrub){scrub=false;$('azb').style.
 let s=null,dragged=false,openFg=null;const list=$('list');
 const closeFg=()=>{if(openFg){openFg.classList.add('anim');openFg.style.transform='';openFg=null}};
 let rowLp=null,rowLpFired=false;
-list.addEventListener('pointerdown',e=>{const fg=e.target.closest('.fg');if(!fg)return;clearTimeout(rowLp);rowLpFired=false;rowLp=setTimeout(()=>{if(s&&s.lock)return;rowLpFired=true;navigator.vibrate?.(10);if(s){s.fg.style.transform='';s=null}actSheet(fg.dataset.rn)},500);if(openFg&&openFg!==fg)closeFg();s={fg,x:e.clientX,y:e.clientY,dx:0,base:fg===openFg?-210:0,lock:null,id:e.pointerId};dragged=false;fg.classList.remove('anim')});
+list.addEventListener('pointerdown',e=>{const fg=e.target.closest('.fg');if(!fg)return;clearTimeout(rowLp);rowLpFired=false;rowLp=setTimeout(()=>{if(s&&s.lock)return;rowLpFired=true;navigator.vibrate?.(10);if(s){s.fg.style.transform='';s=null}window.lkPop&&lkPop();actSheet(fg.dataset.rn)},500);if(openFg&&openFg!==fg)closeFg();s={fg,x:e.clientX,y:e.clientY,dx:0,base:fg===openFg?-210:0,lock:null,id:e.pointerId};dragged=false;fg.classList.remove('anim')});
 list.addEventListener('pointermove',e=>{if(!s||e.pointerId!==s.id)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
  if(s.lock===null&&(Math.abs(dx)>8||Math.abs(dy)>8)){clearTimeout(rowLp);s.lock=Math.abs(dx)>Math.abs(dy)?'x':'y';if(s.lock==='x')try{s.fg.setPointerCapture(e.pointerId)}catch(x){}}
  if(s.lock!=='x')return;dragged=true;s.dx=Math.max(lsw==='actions'?-250:-160,Math.min(160,s.base+dx));s.fg.style.transform=`translateX(${s.dx}px)`;const bg=s.fg.parentElement.querySelector('.bg');bg.classList.toggle('text',s.dx<0);bg.style.opacity=(lsw==='actions'&&s.dx<0)?0:1});
@@ -587,13 +726,13 @@ box.addEventListener('scroll',onPScroll,{passive:true});const close=()=>sheet.cl
 const ico={call:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',text:'<path d="M4 4h16v12H8l-4 4z"/>',mail:'<path d="M3 5h18v14H3z"/><path d="m3 6 9 7 9-7"/>',log:'<path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',folder:'<path d="M3 6h6l2 2h10v11H3z"/><path d="M15 13h4M17 11v4"/>',mute:'<path d="M18 8a6 6 0 0 0-11-3M6 8c0 7-3 9-3 9h13M13.7 21a2 2 0 0 1-3.4 0M3 3l18 18"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',back:'<path d="m15 18-6-6 6-6"/>',msg:'<path d="M4 5h16v11H9l-5 4z"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',star:'<path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.7l6.2-.9z"/>',ring:'<circle cx="12" cy="14" r="6"/><path d="m9 4 3 3 3-3"/>',cal2:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',fam:'<circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.8.4 5 2.8 5 5.8"/>',circ:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',cake:'<path d="M4 21h16v-8H4zM4 16h16M12 13V9M12 5v.01"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ico[k]}</svg>`;
 /* ---- Drive notes (private app folder) ---- */
-let NOTES=ls.get('notes',{}),nfid=ls.get('nfid',null),EV={},FORD=ls.get('ford',[]),TPLS=ls.get('tpls',[]),MERN=ls.get('mern','');
+let NOTES=ls.get('notes',{}),nfid=ls.get('nfid',null),EV={},FORD=ls.get('ford',[]),TPLS=ls.get('tpls',[]),MERN=ls.get('mern',''),AISTYLE=ls.get('aistyle',''),AIKEY=ls.get('aikey','');
 const favSort=a=>a.slice().sort((x,y)=>{const i=FORD.indexOf(x.rn),j=FORD.indexOf(y.rn);return (i<0?1e9:i)-(j<0?1e9:j)||x.n.localeCompare(y.n)});
 const DRV='https://www.googleapis.com/drive/v3/files',UPL='https://www.googleapis.com/upload/drive/v3/files';
 async function loadNotes(){if(!hasD())return;try{const r=await api(`${DRV}?spaces=appDataFolder&q=${encodeURIComponent("name='lcrm-notes.json'")}&fields=files(id)`);
- if(r.files&&r.files[0]){nfid=r.files[0].id;ls.set('nfid',nfid);const j=await api(`${DRV}/${nfid}?alt=media`);NOTES=j.notes||{};ls.set('notes',NOTES);if(Array.isArray(j.favOrder)){FORD=j.favOrder;ls.set('ford',FORD)}if(Array.isArray(j.tpls)){TPLS=j.tpls;ls.set('tpls',TPLS)}if(typeof j.me==='string'){MERN=j.me;ls.set('mern',MERN)}render()}}catch(e){if(e.message!=='auth')toast('Notes didn’t load')}}
+ if(r.files&&r.files[0]){nfid=r.files[0].id;ls.set('nfid',nfid);const j=await api(`${DRV}/${nfid}?alt=media`);NOTES=j.notes||{};ls.set('notes',NOTES);if(Array.isArray(j.favOrder)){FORD=j.favOrder;ls.set('ford',FORD)}if(Array.isArray(j.tpls)){TPLS=j.tpls;ls.set('tpls',TPLS)}if(typeof j.me==='string'){MERN=j.me;ls.set('mern',MERN)}if(typeof j.style==='string'){AISTYLE=j.style;ls.set('aistyle',AISTYLE)}render()}}catch(e){if(e.message!=='auth')toast('Notes didn’t load')}}
 let ntm;function saveNotes(){ls.set('notes',NOTES);clearTimeout(ntm);ntm=setTimeout(pushNotes,700)}
-async function pushNotes(){if(!hasD())return;const data=JSON.stringify({v:1,notes:NOTES,favOrder:FORD,tpls:TPLS,me:MERN});try{
+async function pushNotes(){if(!hasD())return;const data=JSON.stringify({v:1,notes:NOTES,favOrder:FORD,tpls:TPLS,me:MERN,style:AISTYLE});try{
  if(!nfid){const bd='lcrm'+Date.now();const body=`--${bd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:'lcrm-notes.json',parents:['appDataFolder']})}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${data}\r\n--${bd}--`;
   const r=await api(`${UPL}?uploadType=multipart`,{method:'POST',body,ct:'multipart/related; boundary='+bd});nfid=r.id;ls.set('nfid',nfid)}
  else await api(`${UPL}/${nfid}?uploadType=media`,{method:'PATCH',body:data})}catch(e){if(e.message!=='auth')toast('Couldn’t save notes to Drive')}}
@@ -776,7 +915,7 @@ function autoLogText(p){p.log.unshift({d:ymd(today()),k:'Text',x:'Opened Message
 function doText(rn,tpl){const p=byRn(rn);if(!p?.ph){toast('No phone number');return}
  if(!tpl){close();location.href='sms:'+digits(p.ph);autoLogText(p);setTimeout(()=>{render();refreshProfile(rn)},300);return}const d=drafts(p);
  open(`<div class="ph">${av(p)}<div><h3>Text ${esc(first(p))}</h3><span style="color:var(--mute);font-size:14px">${esc(p.ph)}</span></div></div>
- <label class="f">Suggested — tap to use</label>${d.map((x,i)=>`<button class="draft" data-dr="${i}" data-drn="${esc(rn)}"><small>${esc(x.w)}</small>${esc(x.t)}</button>`).join('')}
+ <div class="aihead"><label class="f" style="margin:0">Suggested — tap to use</label>${AIKEY||window.__MOCK__?`<button class="aibtn" data-aiidea="${esc(rn)}">✨ Ideas</button>`:''}</div><div id="aibox"></div>${d.map((x,i)=>`<button class="draft" data-dr="${i}" data-drn="${esc(rn)}"><small>${esc(x.w)}</small>${esc(x.t)}</button>`).join('')}
  <label class="f" for="msg">Message</label><textarea id="msg">${esc(d[0].t)}</textarea>
  <div class="row" style="margin-top:12px"><button class="btn blue" data-send="${esc(rn)}">Open in Messages</button><button class="btn ghost" data-close>Cancel</button></div>`)}
 function logSheet(rn,k){const p=byRn(rn);
@@ -848,6 +987,29 @@ async function doMerge(rn){const chk=[...document.querySelectorAll('[data-mchk]:
   others.forEach(o=>{if(NOTES[o]){NOTES[prim]=(NOTES[prim]||[]).concat(NOTES[o]);delete NOTES[o]}FORD=FORD.map(x=>x===o?prim:x)});FORD=[...new Set(FORD)];saveNotes();
   P=P.filter(x=>!others.includes(x.rn));const np=norm(up);const i=P.findIndex(x=>x.rn===prim);if(i>=0)P[i]=np;ls.set('cache',P);render();toast(`Merged ${chk.length} cards into one`);profile(prim)}
  catch(e){btn.disabled=false;btn.textContent='Merge';if(e.message!=='auth')toast('Couldn’t merge: '+e.message.slice(0,50))}}
+/* ---- AI message ideas (Claude, your own key) ---- */
+let AIRES={};
+function aiContext(p){const L=[];const add=(k,v)=>{if(v!=null&&String(v).trim())L.push(`${k}: ${String(v).trim()}`)};const ds=daysSince(p.last);
+ add('Name',p.n);add('First name',first(p));add('Circles',(p.cs||[]).join(', '));add('Company',[p.ttl,p.org].filter(Boolean).join(' at '));add('How we met',p.how);add('Ask about next time',p.hook);
+ add('Last talked',p.last?(ds===0?'today':ds===1?'yesterday':ds+' days ago'):'not logged');add('Check-in goal',p.every?`every ${p.every} days`:'');
+ const bd=bdDays(p);if(bd!=null&&bd<=14)add('Birthday',bd===0?'today':`in ${bd} days`);const ad=annDays(p);if(ad!=null&&ad<=14)add('Anniversary',ad===0?'today':`in ${ad} days`);
+ add('Family',(p.fam||[]).map(f=>`${f.n} (${f.t})`).join(', '));const nu=nextUp(p);if(nu)add('Next step',nu.kind==='task'?nu.t.title:p.next&&p.next.t);
+ add('Open tasks',tasksOf(p.rn).filter(t=>t.status!=='completed').slice(0,3).map(t=>t.title).join('; '));
+ const ev=(EV[p.rn]||[]).filter(e=>evDate(e)>=new Date(today()))[0];if(ev)add('Upcoming together',`${ev.t} on ${evDate(ev).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}`);
+ add('Recent email subjects',(MAIL[p.rn]||[]).slice(0,3).map(m=>m.s).join('; '));
+ add('Recent notes',notesOf(p.rn).slice(0,3).map(n=>plain(n.h).slice(0,280)).join(' | '));add('Contact notes',String(p.notes||'').slice(0,400));
+ add('Recent activity',(p.log||[]).slice(0,5).map(l=>`${l.d} ${l.k}${l.x?' — '+l.x:''}`).join('; '));return L.join('\n')}
+async function aiIdeas(rn){const p=byRn(rn);if(!p)return;const box=$('aibox');if(!box)return;box.innerHTML='<div class="aiload"><span class="spin"></span>Writing ideas for '+esc(first(p))+'…</div>';
+ const me=byRn(MERN);const myName=me?me.n:'the user';
+ const sys=`You draft short personal text messages for ${myName} to send to someone in their contacts. Write like a real person texting: natural, warm, specific, 1–3 short sentences, no hashtags, no quotation marks, at most one emoji. Use the context to make each message specific (mention a real detail when it fits), but never invent facts, events or details that are not in the context. Each idea should have a different purpose, for example a simple check-in, following up on the next step or something to ask about, or making a plan. If a birthday or anniversary is soon, make one idea about it. Sign nothing.${AISTYLE?`\nHow ${myName} texts: ${AISTYLE}`:''}\nReply with only JSON: {"ideas":[{"label":"2-3 word purpose","text":"the message"}]} with exactly 3 ideas.`;
+ try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':AIKEY,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:700,system:sys,messages:[{role:'user',content:`Today is ${new Date().toDateString()}.\nContact context:\n${aiContext(p)}\n\nWrite 3 message ideas to ${first(p)}.`}]})});
+  const j=await r.json().catch(()=>({}));if(!r.ok){const m=j.error?.message||('HTTP '+r.status);throw new Error(r.status===401?'Your AI key didn’t work. Check it in Settings.':r.status===429||r.status===529?'Claude is busy right now. Try again in a moment.':m)}
+  const txt=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');const m=txt.match(/\{[\s\S]*\}/);const ideas=(m?JSON.parse(m[0]).ideas:[])||[];
+  AIRES[rn]=ideas.filter(x=>x&&x.text).slice(0,3).map(x=>({w:String(x.label||'Idea').slice(0,40),t:String(x.text).trim()}));if(!AIRES[rn].length)throw new Error('No ideas came back. Try again.');
+  if(!$('aibox'))return;$('aibox').innerHTML=AIRES[rn].map((x,i)=>`<button class="draft ai" data-aiu="${i}" data-ain="${esc(rn)}"><small>✨ ${esc(x.w)}</small>${esc(x.t)}</button>`).join('')+`<button class="aimore" data-aiidea="${esc(rn)}">↻ New ideas</button>`;
+  $('msg').value=AIRES[rn][0].t}
+ catch(e){if($('aibox'))$('aibox').innerHTML=`<p class="aierr">${esc(e.message||'Something went wrong')}</p>`}}
 function actSheet(rn){const p=byRn(rn);if(!p)return;if(selMode)return;
  const it=(attr,ic,l,cls='')=>`<button ${attr} class="${cls}"><span style="width:22px;text-align:center">${ic}</span>${l}</button>`;
  open(`<div style="display:flex;align-items:center;gap:12px">${av(p)}<h3 style="margin:0;font-size:20px">${esc(p.n)}</h3></div><div class="actlist">
@@ -923,6 +1085,10 @@ document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .t
  else if(d.text){if(lpFired){lpFired=false;return}doText(d.text)}
  else if(d.logn){logSheet(d.logn,'Call')}
  else if(d.dr){$('msg').value=drafts(byRn(d.drn))[+d.dr].t}
+ else if(d.aiu!=null&&d.aiu!==''){const x=(AIRES[d.ain]||[])[+d.aiu];if(x)$('msg').value=x.t}
+ else if(d.aiidea){aiIdeas(d.aiidea)}
+ else if('aisave' in d){const k=($('aiKeyIn').value||'').trim();if(!/^sk-ant-/.test(k)){toast('That doesn’t look like an Anthropic key (sk-ant-…)');return}AIKEY=k;ls.set('aikey',k);render();toast('AI key saved on this device')}
+ else if('aiclear' in d){AIKEY='';ls.set('aikey','');render();toast('AI key removed')}
  else if(d.send){const p=byRn(d.send);const body=encodeURIComponent($('msg').value);location.href=`sms:${digits(p.ph)}${isIOS?'&':'?'}body=${body}`;close();autoLogText(p);render()}
  else if(d.oc){b.parentElement.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b))}
  else if(d.save){const p=byRn(d.save);const oc=box.querySelector('#oc [aria-pressed=true]').dataset.oc;const x=$('lg').value.trim();
@@ -961,6 +1127,7 @@ document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .t
  else if(d.mode){mode=d.mode;ls.set('mode',mode);applyMode();render()}
  else if(d.play){play=d.play;ls.set('play',play);render()}
  else if(d.lsw){lsw=d.lsw;ls.set('lswipe',lsw);render()}
+ else if(d.look){look=d.look;ls.set('look',look);applyLook();render()}
  else if(d.bdcal){const on=d.bdcal==='1';if(on===bdcal)return;if(on&&!hasK()){toast('Allow Calendar in Settings → Google account first');return}bdcal=on;ls.set('bdcal',on);bdcalMsg=on?'Adding them now…':'';render();syncBdCal(!on)}
  else if(d.autolast){autolast=d.autolast==='1';ls.set('autolast',autolast);render();if(autolast){toast('Checking recent emails and meetings…');autoLast(true)}}
  else if('signin' in d)signIn();
@@ -978,7 +1145,7 @@ document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .t
 });
 /* long-press Text = templates */
 let lpT=null,lpFired=false;
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-text]');if(!b)return;lpFired=false;clearTimeout(lpT);const rn=b.dataset.text;lpT=setTimeout(()=>{lpFired=true;navigator.vibrate?.(10);doText(rn,true)},480)});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-text]');if(!b)return;lpFired=false;clearTimeout(lpT);const rn=b.dataset.text;lpT=setTimeout(()=>{lpFired=true;navigator.vibrate?.(10);window.lkPop&&lkPop();doText(rn,true)},480)});
 ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,()=>clearTimeout(lpT),true));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-text]'))e.preventDefault()});
 /* Gmail app deep links (fall back to web if the app isn't installed) */
@@ -1027,6 +1194,7 @@ document.addEventListener('change',async e=>{const t0=e.target;if(t0.dataset.tk)
 document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.every){const p=byRn(t.dataset.every);p.every=+t.value;render();refreshProfile(p.rn);if(await saveP(p))toast(p.every?'Check in every '+p.every+' days':'No check-in');refreshProfile(p.rn)}
  else if((t.dataset.notes||t.dataset.hook||t.dataset.how)){const p=byRn(t.dataset.notes||t.dataset.hook||t.dataset.how);if(p._dirty){delete p._dirty;if(await saveP(p))toast('Saved to Google')}}});
 document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='tplf')return;e.preventDefault();const id=f.dataset.id,w=$('tpw').value.trim(),t=$('tpt').value.trim();if(!t)return;const i=TPLS.findIndex(x=>x.id===id);if(i>=0)TPLS[i]={id,w,t};else TPLS.push({id,w,t});ls.set('tpls',TPLS);saveNotes();close();render();toast('Template saved')});
+document.addEventListener('change',e=>{if(!e.target.matches('[data-aistyle]'))return;AISTYLE=e.target.value.trim();ls.set('aistyle',AISTYLE);saveNotes();toast('Saved')});
 document.addEventListener('change',e=>{if(!e.target.matches('[data-mesel]'))return;MERN=e.target.value;ls.set('mern',MERN);saveNotes();render();if(MERN)toast('Got it — that’s you')});
 document.addEventListener('submit',async e=>{if(e.target.id!=='cnf')return;e.preventDefault();const n=$('cnn').value.trim();if(!n)return;if(groups[n]){toast('That circle already exists');return}try{await ensureGroup(n);close();render();toast('Created “'+n+'”')}catch(x){if(x.message!=='auth')toast('Could not create circle')}});
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='tkf')return;e.preventDefault();const p=byRn(f.dataset.rn);const title=$('tkt').value.trim();if(!title)return;const due=$('tkd').value;const btn=f.querySelector('button');btn.disabled=true;
