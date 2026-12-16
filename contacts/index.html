@@ -251,6 +251,10 @@ nav.tabs{background:var(--card)}nav.tabs button[aria-current=true]{color:var(--h
 .aihead{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}.aibtn{border:1px solid var(--teal);background:none;color:var(--teal);font:inherit;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px}
 .draft.ai{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,var(--card))}.draft.ai small{color:var(--teal)}.aimore{border:0;background:none;color:var(--teal);font:inherit;font-weight:700;font-size:13px;padding:2px 0 10px}
 .aiload{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;padding:12px 0}.aierr{color:#c0392b;font-size:14px;margin:6px 0 10px}
+.sum .sumb{border:0;background:none;font:inherit;color:inherit;text-align:left;padding:6px 8px;border-radius:12px;display:flex;flex-direction:column;gap:2px;transition:background .2s,transform .2s}.sum .sumb[aria-pressed=true]{background:color-mix(in srgb,var(--teal) 14%,transparent);box-shadow:inset 0 0 0 1.5px var(--teal)}
+.hfnote{margin:-4px 4px 10px;font-size:13px;color:var(--mute)}.hfnote button{border:0;background:none;color:var(--teal);font:inherit;font-weight:700;padding:0}
+/* tab pager */
+#list.pg-anim{transition:transform .32s cubic-bezier(.25,.8,.25,1),opacity .32s}
 /* settings: manage circles */
 .mcl{margin-top:8px}.mc{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.mc:first-child{border-top:0}
 .mn{flex:1}.mn b{display:block;font-size:15px;font-weight:600;color:var(--ink)}.mn small{font-size:12px;color:var(--mute)}
@@ -329,7 +333,7 @@ html[data-look=b] .bbar,html[data-look=b] .sbtn{border-top:1px solid var(--rim);
 html[data-look=b] .stick{border-bottom:1px solid var(--rim)}
 html[data-look=b] .toast{background:rgb(20 20 24/.7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgb(255 255 255/.15)}
 @media (prefers-reduced-motion:reduce){html[data-motion] *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-html[data-motion] #list .sw .bg{opacity:0;transition:opacity .15s}html[data-motion] #list .sw:has(.fg[style*=translate]) .bg{opacity:1}
+.sw:not(.swiping) .bg{opacity:0!important;transition:opacity .2s}
 .lk-pill{position:absolute;display:none}html[data-look=b] .tabs .lk-pill{display:block}
 html[data-look=b] .tabs{display:grid}
 /* Apple-style segmented controls & chips */
@@ -342,11 +346,11 @@ html[data-look=b] .seg button{border-radius:999px}
 /* swipe colors: right = Phone green, left = iMessage blue */
 html .sw .bg{background:linear-gradient(180deg,#4cd964,#30c552)}html .sw .bg.text{background:linear-gradient(180deg,#3d9bff,#0a7aff)}
 /* 3D press-and-hold */
-html[data-motion] .sw.pressing .fg,html[data-motion] [data-text].pressing{transform:scale(.955);transition:transform .45s cubic-bezier(.3,.7,.4,1);filter:brightness(.97)}
-html[data-motion] .sw.popped .fg{animation:lkPopRow .5s var(--spring)}
+
+
 @keyframes lkPopRow{0%{transform:scale(.955)}40%{transform:scale(1.02)}100%{transform:none}}
-@keyframes lkPop3d{0%{transform:perspective(900px) translateY(70px) scale(.88) rotateX(14deg);opacity:.4}55%{transform:perspective(900px) translateY(-8px) scale(1.012) rotateX(-1.5deg);opacity:1}78%{transform:perspective(900px) translateY(2px) scale(.998) rotateX(.4deg)}100%{transform:perspective(900px) translateY(0) scale(1) rotateX(0)}}
-html[data-motion] .sheet.open .box.pop3d{animation:lkPop3d .62s cubic-bezier(.2,.9,.25,1) both;transform-origin:50% 100%}
+@keyframes lkPopOld{0%{transform:perspective(900px) translateY(70px) scale(.88) rotateX(14deg);opacity:.4}55%{transform:perspective(900px) translateY(-8px) scale(1.012) rotateX(-1.5deg);opacity:1}78%{transform:perspective(900px) translateY(2px) scale(.998) rotateX(.4deg)}100%{transform:perspective(900px) translateY(0) scale(1) rotateX(0)}}
+@keyframes lkPopSoft{from{transform:translateY(26px);opacity:.35}to{transform:none;opacity:1}}html[data-motion] .sheet.open .box.pop3d{animation:lkPopSoft .34s cubic-bezier(.25,.8,.25,1) both}
 html.sheet-on body{background:#000}
 
 </style>
@@ -424,6 +428,7 @@ window.lkPlacePill=placePill;setTimeout(()=>placePill(true),300);
 <script>
 {
 /* ---------- config & storage ---------- */
+var hf='',tLoading=false,tdays=+(JSON.parse(localStorage.getItem('tdays')||'1')),TASKS=null,MAIL={};
 const S_C='https://www.googleapis.com/auth/contacts',S_D='https://www.googleapis.com/auth/drive.appdata',S_K='https://www.googleapis.com/auth/calendar.events';
 const S_T='https://www.googleapis.com/auth/tasks',S_G='https://www.googleapis.com/auth/gmail.readonly';
 const SCOPE=[S_C,S_D,S_K,S_T,S_G].join(' ');
@@ -564,6 +569,11 @@ const V={
   const bds=ps.map(p=>[p,bdDays(p)]).filter(([,d])=>d!=null&&d<=30).sort((a,b)=>a[1]-b[1]);
   const fav=favSort(ps.filter(p=>p.fav));const recent=ps.filter(p=>p.last).sort((a,b)=>b.last.localeCompare(a.last)).slice(0,25);
   let h=setupBanner();const nx=ps.filter(p=>dueIn(p)!=null&&dueIn(p)<=7).sort((a,b)=>dueIn(a)-dueIn(b));
+  if(hasT()){if(TASKS===null&&!tLoading){tLoading=true;loadTasks().finally(()=>{tLoading=false;if(tab==='c')render()})}
+   const lim=ymd(new Date(today().getTime()+tdays*864e5)),td=ymd(today());const td2=[];
+   ps.forEach(p=>{tasksOf(p.rn).filter(t=>t.status!=='completed'&&tDue(t)&&tDue(t)<=lim).forEach(t=>td2.push([p,t]))});td2.sort((a,b)=>tDue(a[1]).localeCompare(tDue(b[1])));
+   const dd=t=>{const n=Math.round((new Date(tDue(t)+'T00:00')-today())/864e5);return n<0?`<span class="over">Overdue ${-n}d</span>`:n===0?'<b>Due today</b>':n===1?'Due tomorrow':`Due in ${n} days`};
+   if(td2.length)h+=`<h2>Tasks due · ${td2.length}</h2>`+td2.map(([p,t])=>row(p,`${dd(t)} · ${esc(t.title)}`)).join('')}
   if(nx.length)h+=`<h2>Next steps · ${nx.length}</h2>`+nx.map(p=>row(p,`<span class="${dueIn(p)<0?'over':''}">${dueTxt(dueIn(p))}</span> · ${esc(p.next.t)}`)).join('');
   h+=`<h2>Reach out today · ${due.length}</h2>`+(due.length?`<div class="cards">${due.map(p=>`<div class="rc"><div class="hd">${av(p)}<div><b>${esc(p.n)}</b><div class="why">${esc(ago(daysSince(p.last)))} · every ${p.every}d</div></div></div><p>${esc(drafts(p)[0].t)}</p><div class="row"><button class="btn blue sm" data-text="${esc(p.rn)}">Text</button><button class="btn sm" data-call="${esc(p.rn)}">Call</button><button class="btn ghost sm" data-open="${esc(p.rn)}">Open</button></div></div>`).join('')}</div>`:`<p class="empty">${P.some(p=>p.last)?'All caught up. 🙌':'Nobody due yet. Calls and texts you log here start the tracking.'}</p>`);
   let ans=ps.map(p=>[p,annDays(p)]).filter(([,d])=>d!=null&&d<=30).sort((a,b)=>a[1]-b[1]);{const inl=new Set(ans.map(([p])=>p.rn));ans=ans.filter(([p])=>{const a=annOf(p);return !(a.from&&inl.has(a.from))})}
@@ -588,9 +598,9 @@ const V={
    h+=selMode?`<button class="sr" data-sel="${esc(p.rn)}" aria-pressed="${sel.has(p.rn)}"><span class="ck">${sel.has(p.rn)?'✓':''}</span>${av(p)}<span class="grow"><span style="font-weight:600;display:block">${esc(p.n)}</span><span style="font-size:13px;color:var(--mute)">${meta}</span></span></button>`:row(p,meta)});
   return h+(list.length?'':`<p class="empty">${P.length?'No one matches.':'No contacts loaded yet.'}</p>`)},
  b(){const ps=P.filter(match);const n={warm:0,cool:0,cold:0,none:0};ps.filter(p=>(p.cs||[]).length).forEach(p=>n[heat(p)]++);
-  let h=setupBanner()+`<div class="sum"><div><b style="color:var(--teal)">${n.warm}</b><span>Warm</span></div><div><b style="color:var(--amber)">${n.cool}</b><span>Cooling</span></div><div><b style="color:var(--claret)">${n.cold}</b><span>Overdue</span></div><div><b>${n.none}</b><span>Untracked</span></div></div>`;
-  circleNames().forEach(c=>{const g=ps.filter(p=>(p.cs||[]).includes(c)).sort((a,b)=>(ratio(b)??-1)-(ratio(a)??-1));
-   h+=`<h2>${c} · ${g.length}</h2>`+(g.length?g.map(p=>row(p,`${p.every?'Every '+p.every+'d':'No check-in'} · last ${esc(ago(daysSince(p.last)))}<span class="bar"><i class="${heat(p)}" style="width:${Math.min(100,Math.round((ratio(p)??0)*100))}%"></i></span>`)).join(''):`<p class="empty">Open a contact and tap ${c} to add them.</p>`)});
+  let h=setupBanner()+`<div class="sum">${[['warm','teal','Warm'],['cool','amber','Cooling'],['cold','claret','Overdue'],['none','ink','Untracked']].map(([k,c,l])=>`<button class="sumb" data-hf="${k}" aria-pressed="${hf===k}"><b style="color:var(--${c})">${n[k]}</b><span>${l}</span></button>`).join('')}</div>${hf?`<p class="hfnote">Showing ${({warm:'warm',cool:'cooling',cold:'overdue',none:'untracked'})[hf]} people only · <button data-hf="${hf}">Show all</button></p>`:''}`;
+  circleNames().forEach(c=>{const g=ps.filter(p=>(p.cs||[]).includes(c)&&(!hf||heat(p)===hf)).sort((a,b)=>(ratio(b)??-1)-(ratio(a)??-1));
+   if(hf&&!g.length)return;h+=`<h2>${c} · ${g.length}</h2>`+(g.length?g.map(p=>row(p,`${p.every?'Every '+p.every+'d':'No check-in'} · last ${esc(ago(daysSince(p.last)))}<span class="bar"><i class="${heat(p)}" style="width:${Math.min(100,Math.round((ratio(p)??0)*100))}%"></i></span>`)).join(''):`<p class="empty">Open a contact and tap ${c} to add them.</p>`)});
   return h},
  s(){const seg=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-${k}="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join('')}</div>`;
   return `<div class="set">
@@ -607,6 +617,7 @@ const V={
   ${hasTok()?`<button class="chip addc" data-cnew style="margin-top:10px">+ New circle</button>`:''}</div>
   <h3>All tab shows</h3>${seg('allmine',[['0','Everyone'],['1','My circles']],allMine?'1':'0')}<p>${allMine?'Only people in at least one visible circle. Hidden circles don’t count. Cleanup filters (No name, Email only, Duplicates) still look at everyone.':'Every contact in your Google account.'}</p>
   <h3>Contact layout</h3>${seg('play',[['c','Big headers'],['b','Icon bar']],play)}<p>${play==='b'?'Six icons across the top of each contact; tap one to switch sections.':'Each section is a large heading you tap to open. Overview starts open.'}</p>
+  <h3>Tasks due on Focus</h3>${seg('tdays',[['0','Day of'],['1','1 day'],['2','2 days'],['3','3 days'],['7','A week']],String(tdays))}<p>${hasT()?`Focus lists people whose tasks are due ${tdays==0?'today':`within ${tdays} day${tdays>1?'s':''}`}, plus anything overdue.`:'Connect Google Tasks in Settings → Google account to see tasks due on Focus.'}</p>
   <h3>Text button</h3><p>Tap <b>Text</b> to open Messages right away. Press and hold it for check-in templates. Either way, it's noted in their Activity so check-ins stay up to date.</p>
   <h3>My message templates</h3><p>Show first when you press and hold <b>Text</b>. Use <code>{first}</code>, <code>{name}</code>, <code>{ask}</code> (their "Ask about") or <code>{company}</code> and they fill in for each person.</p>
   <div class="tpls">${TPLS.map(t=>`<button class="tplr" data-tpl="${esc(t.id)}"><b>${esc(t.w||'Template')}</b><span>${esc(t.t)}</span></button>`).join('')||'<p style="color:var(--mute);margin:0">No templates yet.</p>'}</div><button class="btn ghost sm" data-tpl="new" style="margin-top:8px">+ New template</button>
@@ -696,6 +707,17 @@ async function tagMain(){if(!hasTok()){signIn();return}const prog=$('iprog');con
  try{const g=await ensureGroup('From: Gmail');setProg(`Labeling ${rns.length}…`);await bulkMember(g,rns,true);setProg(`Labeled ${rns.length} contacts "From: Gmail".`);render()}catch(x){if(x.message!=='auth')setProg('Stopped: '+x.message.slice(0,120))}}
 const TT={c:['Focus','Who to reach today'],a:['All contacts',''],b:['Circles',"Who's warm, cooling or overdue"],s:['Settings','']};
 function azi(){const z=$('azi');if(!z)return;const on=tab==='a'&&!selMode&&filt!=='dups'&&P.length>20;z.hidden=!on;if(on&&!z.innerHTML)z.innerHTML='ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(c=>`<span data-l="${c}">${c}</span>`).join('')}
+const TABORDER=['c','a','b','s'];
+function goTab(t,dir){if(t===tab&&!dir){$('sv').scrollTop=0;return}if(t!=='a'){selMode=false;sel.clear()}const L=$('list');const from=TABORDER.indexOf(tab),to=TABORDER.indexOf(t);const sgn=dir||(to>from?1:-1);
+ tab=t;ls.set('tab',tab);close();hf='';render();$('sv').scrollTop=0;L.classList.remove('pg-anim');L.style.transform=`translateX(${sgn*22}%)`;L.style.opacity='.3';void L.offsetWidth;L.classList.add('pg-anim');L.style.transform='';L.style.opacity='';setTimeout(()=>L.classList.remove('pg-anim'),340);window.lkPlacePill&&lkPlacePill()}
+(()=>{let g=null;const sv=$('sv');
+ sv.addEventListener('touchstart',e=>{if(e.touches.length!==1||document.getElementById('sheet').classList.contains('open'))return;const t=e.touches[0];const onRow=e.target.closest('.sw,.scrollx,.favs,input,textarea,select,.azi,.seg,.cards');const edge=t.clientX<28||t.clientX>innerWidth-28;if(onRow&&!edge)return;g={x:t.clientX,y:t.clientY,dx:0,go:false}},{passive:true});
+ sv.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;if(!g.go){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dy)>Math.abs(dx)*.8){g=null;return}g.go=true}
+  const i=TABORDER.indexOf(tab);const lim=(dx>0&&i===0)||(dx<0&&i===TABORDER.length-1);g.dx=lim?dx*.25:dx;$('list').style.transform=`translateX(${g.dx}px)`;$('list').style.opacity=String(1-Math.min(.5,Math.abs(g.dx)/innerWidth));if(e.cancelable)e.preventDefault()},{passive:false});
+ sv.addEventListener('touchend',()=>{if(!g)return;const{dx,go}=g;g=null;const L=$('list');if(!go)return;const i=TABORDER.indexOf(tab);const n=dx<-innerWidth*.22?i+1:dx>innerWidth*.22?i-1:i;
+  if(n!==i&&n>=0&&n<TABORDER.length){L.classList.add('pg-anim');L.style.transform=`translateX(${dx<0?-60:60}%)`;L.style.opacity='0';setTimeout(()=>{L.classList.remove('pg-anim');goTab(TABORDER[n],dx<0?1:-1)},180)}
+  else{L.classList.add('pg-anim');L.style.transform='';L.style.opacity='';setTimeout(()=>L.classList.remove('pg-anim'),340)}});
+})();
 function render(){const _sx=document.querySelector('.tools .scrollx');const _x0=_sx?_sx.scrollLeft:0;$('list').innerHTML=V[tab]();keepChip(_x0);document.querySelectorAll('[data-tab]').forEach(b=>b.closest('nav')&&b.setAttribute('aria-current',b.dataset.tab===tab));
  $('ttl').textContent=TT[tab][0];if(!busy)$('sub').textContent=tab==='a'?(allMine?P.filter(p=>(p.cs||[]).length).length+' in your circles':P.length+' people'):tab==='a'?P.length+' people':TT[tab][1];$('sbox').hidden=tab==='s';$('qx').hidden=!$('q').value;updBulk();azi();$('addBtn').hidden=tab==='s'||selMode}
 
@@ -707,13 +729,14 @@ document.addEventListener('pointermove',e=>{if(scrub){scrubTo(e);e.preventDefaul
 document.addEventListener('pointerup',()=>{if(scrub){scrub=false;$('azb').style.opacity=0}});
 /* ---------- swipe ---------- */
 let s=null,dragged=false,openFg=null;const list=$('list');
-const closeFg=()=>{if(openFg){openFg.classList.add('anim');openFg.style.transform='';openFg=null}};
+const closeFg=()=>{if(openFg){const f=openFg;f.classList.add('anim');f.style.transform='';openFg=null;setTimeout(()=>{const w=f.parentElement;w&&w.classList.remove('swiping')},280)}};
 let rowLp=null,rowLpFired=false;
 list.addEventListener('pointerdown',e=>{const fg=e.target.closest('.fg');if(!fg)return;clearTimeout(rowLp);rowLpFired=false;rowLp=setTimeout(()=>{if(s&&s.lock)return;rowLpFired=true;navigator.vibrate?.(10);if(s){s.fg.style.transform='';s=null}window.lkPop&&lkPop();actSheet(fg.dataset.rn)},500);if(openFg&&openFg!==fg)closeFg();s={fg,x:e.clientX,y:e.clientY,dx:0,base:fg===openFg?-210:0,lock:null,id:e.pointerId};dragged=false;fg.classList.remove('anim')});
 list.addEventListener('pointermove',e=>{if(!s||e.pointerId!==s.id)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
  if(s.lock===null&&(Math.abs(dx)>8||Math.abs(dy)>8)){clearTimeout(rowLp);s.lock=Math.abs(dx)>Math.abs(dy)?'x':'y';if(s.lock==='x')try{s.fg.setPointerCapture(e.pointerId)}catch(x){}}
- if(s.lock!=='x')return;dragged=true;s.dx=Math.max(lsw==='actions'?-250:-160,Math.min(160,s.base+dx));s.fg.style.transform=`translateX(${s.dx}px)`;const bg=s.fg.parentElement.querySelector('.bg');bg.classList.toggle('text',s.dx<0);bg.style.opacity=(lsw==='actions'&&s.dx<0)?0:1});
-const end=()=>{clearTimeout(rowLp);if(!s)return;const{fg,dx}=s;fg.classList.add('anim');const rn=fg.dataset.rn;s=null;
+ if(s.lock!=='x')return;dragged=true;s.dx=Math.max(lsw==='actions'?-250:-160,Math.min(160,s.base+dx));s.fg.style.transform=`translateX(${s.dx}px)`;s.fg.parentElement.classList.add('swiping');const bg=s.fg.parentElement.querySelector('.bg');bg.classList.toggle('text',s.dx<0);bg.style.opacity=(lsw==='actions'&&s.dx<0)?0:1});
+const unSw=fg=>setTimeout(()=>{if(fg!==openFg&&!/translateX\((?!0px)/.test(fg.style.transform||'')){const w=fg.parentElement;w&&w.classList.remove('swiping');const bg=w&&w.querySelector('.bg');if(bg){bg.style.opacity='';bg.classList.remove('text')}}},280);
+const end=()=>{clearTimeout(rowLp);if(!s)return;const{fg,dx}=s;fg.classList.add('anim');const rn=fg.dataset.rn;s=null;unSw(fg);
  if(dx>90){fg.style.transform='';if(openFg===fg)openFg=null;doCall(rn);return}
  if(lsw==='actions'){if(dx<-80){fg.style.transform='translateX(-210px)';openFg=fg}else{fg.style.transform='';if(openFg===fg)openFg=null}return}
  fg.style.transform='';if(dx<-90)doText(rn)};
@@ -760,7 +783,7 @@ const RECIP={spouse:'spouse',partner:'partner',domesticpartner:'domesticPartner'
 const byName=n=>{n=String(n||'').trim().toLowerCase();if(!n)return null;const m=P.filter(x=>x.named&&x.n.toLowerCase()===n);return m.length===1?m[0]:null};
 const famLink=(p,f)=>{const rn=(p.fl||{})[f.n];const r=rn&&byRn(rn);return r||byName(f.n)};
 let circOpen=false,ptab='overview',prn='',openS=new Set(['overview']);
-let TASKS=null,MAIL={};
+
 const TK='https://tasks.googleapis.com/tasks/v1/lists/@default/tasks',GM='https://gmail.googleapis.com/gmail/v1/users/me';
 async function loadTasks(){if(!hasT())return;try{let out=[],pt='';do{const r=await api(`${TK}?showCompleted=true&showHidden=true&maxResults=100${pt?'&pageToken='+encodeURIComponent(pt):''}`);out=out.concat(r.items||[]);pt=r.nextPageToken||''}while(pt&&out.length<2000);TASKS=out}catch(e){TASKS=TASKS||[];if(e.message!=='auth')toast('Tasks didn’t load')}}
 const tasksOf=rn=>(TASKS||[]).filter(t=>(t.notes||'').includes('lcrm:'+rn)&&!t.deleted);
@@ -1081,7 +1104,7 @@ document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .t
  if(d.swc){closeFg();sel=new Set([d.swc]);labelSheet();return}
  if(d.swz){closeFg();const p=byRn(d.swz);const t=new Date(today());t.setDate(t.getDate()+30);p.snooze=ymd(t);render();if(await saveP(p,'clientData'))toast('Check-ins snoozed 30 days');return}
  if(d.swd){closeFg();delSheet(d.swd);return}
- if(d.tab){if(d.tab!=='a'){selMode=false;sel.clear()}tab=d.tab;ls.set('tab',tab);close();render();$('sv').scrollTop=0}
+ if(d.tab){goTab(d.tab);}
  else if(d.open){profile(d.open)}
  else if(d.call){close();doCall(d.call)}
  else if(d.text){if(lpFired){lpFired=false;return}doText(d.text)}
@@ -1130,6 +1153,8 @@ document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .t
  else if(d.play){play=d.play;ls.set('play',play);render()}
  else if(d.lsw){lsw=d.lsw;ls.set('lswipe',lsw);render()}
  else if(d.look){look=d.look;ls.set('look',look);applyLook();render()}
+ else if(d.hf){hf=hf===d.hf?'':d.hf;render()}
+ else if(d.tdays!=null&&d.tdays!==''){tdays=+d.tdays;ls.set('tdays',tdays);render()}
  else if(d.bdcal){const on=d.bdcal==='1';if(on===bdcal)return;if(on&&!hasK()){toast('Allow Calendar in Settings → Google account first');return}bdcal=on;ls.set('bdcal',on);bdcalMsg=on?'Adding them now…':'';render();syncBdCal(!on)}
  else if(d.autolast){autolast=d.autolast==='1';ls.set('autolast',autolast);render();if(autolast){toast('Checking recent emails and meetings…');autoLast(true)}}
  else if('signin' in d)signIn();
