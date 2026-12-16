@@ -210,6 +210,11 @@ nav.tabs{background:var(--card)}nav.tabs button[aria-current=true]{color:var(--h
 .bbar{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 -18px;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .bbar button,.bbar a{border:0;background:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;font-size:12px;font-weight:700;color:var(--teal);text-decoration:none}
 .bbar svg{width:18px;height:18px}.bbar button:disabled{color:var(--mute)}
+/* search clear + filled star + mine banner */
+.sbox{position:relative;margin-top:10px}.sbox .search{margin-top:0;padding-right:44px}.sbox[hidden]{display:none}
+.sx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:var(--line);color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center}.sx[hidden]{display:none}
+.bbar .faved{color:var(--amber)}.bbar .faved svg{fill:currentColor}
+.mine{margin:8px 16px 0;font-size:13px;color:var(--mute)}.mine button{border:0;background:none;color:var(--teal);font-weight:700;padding:0;font-size:13px}
 /* settings: manage circles */
 .mcl{margin-top:8px}.mc{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.mc:first-child{border-top:0}
 .mn{flex:1}.mn b{display:block;font-size:15px;font-weight:600;color:var(--ink)}.mn small{font-size:12px;color:var(--mute)}
@@ -233,7 +238,7 @@ nav.tabs{background:var(--card)}nav.tabs button[aria-current=true]{color:var(--h
 <div class="app">
  <header>
   <div class="top"><div class="grow"><h1 id="ttl">Focus</h1><p class="sub2" id="sub"></p></div><button class="add" id="addBtn" aria-label="Add contact">+</button></div>
-  <input class="search" id="q" type="search" placeholder="Search name, notes, circle" aria-label="Search contacts" autocomplete="off">
+  <div class="sbox" id="sbox"><input class="search" id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="Search name, notes, circle" aria-label="Search contacts" autocomplete="off"><button class="sx" id="qx" type="button" hidden aria-label="Clear search">×</button></div>
  </header>
  <div class="scrollv" id="sv"><main id="list" aria-live="polite"></main></div>
  <div class="bulk" id="bulk" hidden><b id="selc">0 selected</b><button class="btn ghost sm" data-selall>Select all</button><button class="btn ghost sm" data-blabel>Label</button><button class="btn sm danger" data-bdel>Delete</button></div>
@@ -263,7 +268,7 @@ let cid=ls.get('cid','409664016191-ba9pgrf71prnikbnssrioo9cqnpj092n.apps.googleu
 let tok=ls.get('tok',null); // {t, exp}
 let P=ls.get('cache',[]), groups=ls.get('groups',{}), synced=ls.get('synced',0);
 let impMsg='';const setProg=t=>{impMsg=t;const e=$('iprog');if(e)e.textContent=t};
-let play=ls.get('play','c');
+let play=ls.get('play','c'),allMine=ls.get('allmine',false);
 let sel=new Set(),selMode=false,filt='all',lastList=[];
 let tab=ls.get('tab','c'), mode=ls.get('mode','system'), swap=false,lsw=ls.get('lswipe','actions'), q='', busy=false;
 
@@ -381,12 +386,14 @@ const V={
   if(recent.length)h+=`<h2>Recently in touch</h2>`+recent.map(p=>row(p,metaLast(p))).join('');
   return h},
  a(){const ps=P.filter(match);const fv=ps.filter(p=>p.fav);const dk=dupKeys();
-  const F=[['all','All',()=>true],['noname','No name',p=>!p.named],['emailonly','Email only',p=>!(p.phs||[]).length&&(p.ems||[]).length],['nophone','No phone',p=>!(p.phs||[]).length],['dups','Duplicates',p=>isDup(p,dk)]]
+  const mine=p=>(p.cs||[]).length>0;
+  const F=[['all',allMine?'My circles':'All',allMine?mine:()=>true],['noname','No name',p=>!p.named],['emailonly','Email only',p=>!(p.phs||[]).length&&(p.ems||[]).length],['nophone','No phone',p=>!(p.phs||[]).length],['dups','Duplicates',p=>isDup(p,dk)]]
    .concat(Object.keys(groups).filter(n=>n.startsWith('From: ')||!isHidC(n)).sort().map(n=>['g:'+groups[n],n,p=>(p.gs||[]).includes(groups[n])]));
   const f=(F.find(x=>x[0]===filt)||F[0]);let list=ps.filter(f[2]);
   if(filt==='dups')list.sort((a,b)=>keysOf(a)[0].localeCompare(keysOf(b)[0]));else list.sort((a,b)=>a.n.localeCompare(b.n,undefined,{sensitivity:'base'}));
   lastList=list.map(p=>p.rn);
   let h=setupBanner()+`<div class="tools"><div class="scrollx">${F.map(([k,l,fn])=>`<button class="chip" data-filt="${esc(k)}" aria-pressed="${k===filt}">${esc(l)} · ${ps.filter(fn).length}</button>`).join('')}</div><button class="btn ${selMode?'':'ghost '}sm" data-selmode>${selMode?'Done':'Select'}</button></div>`;
+  if(allMine&&filt==='all')h+=`<p class="mine">Showing people in your circles · <button data-allmine="0">Show everyone</button></p>`;
   if(fv.length&&!q&&filt==='all'&&!selMode)h+=`<h2>Favorites</h2><div class="favs">${fv.map(p=>`<button class="fav" data-open="${esc(p.rn)}">${av(p)}${esc(first(p))}</button>`).join('')}</div>`;
   if(filt==='dups'&&list.length)h+=`<p class="empty" style="padding-top:6px">Contacts that share a phone number or email, listed side by side. Open each to compare, or select the extras and delete them.</p>`;
   let cur='';list.forEach(p=>{const meta=esc([p.c,p.ph||p.em].filter(Boolean).join(' · '));
@@ -410,6 +417,7 @@ const V={
   <h3>Manage circles</h3><p>Hide a circle to keep it off contacts and the All tab (it stays in Google). Delete removes the label from Google Contacts, but the people stay.</p>
   <div class="mcl">${circleNames(true).map(n=>{const k=P.filter(p=>(p.gs||[]).includes(groups[n])).length;const hid=isHidC(n);return `<div class="mc${hid?' hid':''}"><span class="mn"><b>${esc(n)}</b><small>${k} ${k===1?'person':'people'}${hid?' · hidden':''}</small></span><button class="btn ghost sm" data-hidc="${esc(n)}">${hid?'Show':'Hide'}</button><button class="btn ghost sm del" data-cdel="${esc(n)}" aria-label="Delete ${esc(n)}">${svg('trash')}</button></div>`}).join('')||'<p style="color:var(--mute);font-size:14px">Sign in to load your circles.</p>'}
   ${hasTok()?`<button class="chip addc" data-cnew style="margin-top:10px">+ New circle</button>`:''}</div>
+  <h3>All tab shows</h3>${seg('allmine',[['0','Everyone'],['1','My circles']],allMine?'1':'0')}<p>${allMine?'Only people in at least one visible circle. Hidden circles don’t count. Cleanup filters (No name, Email only, Duplicates) still look at everyone.':'Every contact in your Google account.'}</p>
   <h3>Contact layout</h3>${seg('play',[['c','Big headers'],['b','Icon bar']],play)}<p>${play==='b'?'Six icons across the top of each contact; tap one to switch sections.':'Each section is a large heading you tap to open. Overview starts open.'}</p>
   <h3>Swipe left</h3>${seg('lsw',[['actions','Actions'],['text','Text']],lsw)}<p>${lsw==='actions'?'Swipe left to show Circles, Snooze and Delete. Swipe right to call.':'Swipe left to text, right to call.'} Tap a contact to open it.</p>
   <h3>Import &amp; tag</h3><p>Bring in contacts from iCloud, Yahoo or another Google account. Export them as a vCard (.vcf) or CSV file, then pick it here. Each one gets a "From:" label so you always know where it came from.</p>
@@ -484,7 +492,7 @@ async function tagMain(){if(!hasTok()){signIn();return}const prog=$('iprog');con
 const TT={c:['Focus','Who to reach today'],a:['All contacts',''],b:['Circles',"Who's warm, cooling or overdue"],s:['Settings','']};
 function azi(){const z=$('azi');if(!z)return;const on=tab==='a'&&!selMode&&filt!=='dups'&&P.length>20;z.hidden=!on;if(on&&!z.innerHTML)z.innerHTML='ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(c=>`<span data-l="${c}">${c}</span>`).join('')}
 function render(){$('list').innerHTML=V[tab]();document.querySelectorAll('[data-tab]').forEach(b=>b.closest('nav')&&b.setAttribute('aria-current',b.dataset.tab===tab));
- $('ttl').textContent=TT[tab][0];if(!busy)$('sub').textContent=tab==='a'?P.length+' people':TT[tab][1];$('q').hidden=tab==='s';updBulk();azi()}
+ $('ttl').textContent=TT[tab][0];if(!busy)$('sub').textContent=tab==='a'?(allMine?P.filter(p=>(p.cs||[]).length).length+' in your circles':P.length+' people'):tab==='a'?P.length+' people':TT[tab][1];$('sbox').hidden=tab==='s';$('qx').hidden=!$('q').value;updBulk();azi()}
 
 /* ---------- A–Z index ---------- */
 let scrub=false;function scrubTo(e){const el=document.elementFromPoint(e.clientX,e.clientY);const l=el&&el.dataset&&el.dataset.l;if(!l)return;const b=$('azb');b.textContent=l;b.style.opacity=1;b.style.top=(e.clientY-28)+'px';
@@ -628,7 +636,7 @@ function profile(rn,t){const p=byRn(rn);if(!p)return;
  <div class="qa2" id="qa2"><button data-text="${esc(rn)}" ${ph0?'':'disabled'}><span class="c">${svg('msg')}</span>text</button><button data-call="${esc(rn)}" ${ph0?'':'disabled'}><span class="c">${svg('call')}</span>call</button>${ph0?`<a href="facetime:${esc(digits(ph0))}"><span class="c">${svg('video')}</span>video</a>`:`<button disabled><span class="c">${svg('video')}</span>video</button>`}${em0?`<a href="mailto:${esc(em0)}"><span class="c">${svg('mail')}</span>mail</a>`:`<button disabled><span class="c">${svg('mail')}</span>mail</button>`}<button ${hasK()?`data-sched="${esc(rn)}"`:`data-ptab="calendar" data-prn2="${esc(rn)}"`}><span class="c">${svg('cal')}</span>schedule</button></div>
  ${fieldRows.length?`<div class="fields">${fieldRows.join('')}</div>`:`<div class="fields"><button class="fr" data-edit="${esc(rn)}"><span class="fi">${svg('call')}</span><span><span class="vl">+ Add phone or email</span></span></button></div>`}
  ${main}<div class="pspace"></div>
- <div class="bbar"><button data-ptab="notes" data-prn2="${esc(rn)}">${svg('log')}Note</button><button data-favt="${esc(rn)}">${svg('star')}${p.fav?'Favorited':'Favorite'}</button>${p.addr?`<a href="https://maps.apple.com/?daddr=${encodeURIComponent(p.addr.fv)}" target="_blank" rel="noopener">${svg('pin')}Map</a>`:`<button disabled>${svg('pin')}Map</button>`}<button data-logk="Call" data-lrn="${esc(rn)}">${svg('call')}Log</button></div>`);box.classList.add('tall','full');box.dataset.view='profile';onPScroll()}
+ <div class="bbar"><button data-ptab="notes" data-prn2="${esc(rn)}">${svg('log')}Note</button><button data-favt="${esc(rn)}" class="${p.fav?'faved':''}" aria-pressed="${!!p.fav}">${svg('star')}${p.fav?'Favorited':'Favorite'}</button>${p.addr?`<a href="https://maps.apple.com/?daddr=${encodeURIComponent(p.addr.fv)}" target="_blank" rel="noopener">${svg('pin')}Map</a>`:`<button disabled>${svg('pin')}Map</button>`}<button data-logk="Call" data-lrn="${esc(rn)}">${svg('call')}Log</button></div>`);box.classList.add('tall','full');box.dataset.view='profile';onPScroll()}
 function schedSheet(rn){const p=byRn(rn);const d=new Date(today());d.setDate(d.getDate()+7);
  open(`<h3 style="margin:0 0 4px;font-size:22px">Schedule with ${esc(first(p))}</h3><p style="margin:0;color:var(--mute);font-size:14px">Adds to your Google Calendar and links it to ${esc(first(p))}'s profile.</p><form id="scf" data-rn="${esc(rn)}">
  <label class="f" for="sct">What</label><input class="in" id="sct" value="${esc('Catch up with '+first(p))}" required>
@@ -746,6 +754,7 @@ document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .t
  else if('cnew' in d){open(`<h3 style="margin:0 0 4px;font-size:22px">New circle</h3><form id="cnf"><label class="f" for="cnn">Name</label><input class="in" id="cnn" placeholder="e.g. Worship team" required maxlength="40"><div class="row" style="margin-top:16px"><button class="btn">Create</button><button type="button" class="btn ghost" data-close>Cancel</button></div></form>`)}
  else if(d.ncc){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on)}
  else if(d.hidc){const n=d.hidc;const cur=circleNames(true).filter(isHidC);hidC=cur.includes(n)?cur.filter(x=>x!==n):cur.concat(n);ls.set('hidc',hidC);P.forEach(recalc);render()}
+ else if(d.allmine!=null&&d.allmine!==''){allMine=d.allmine==='1';ls.set('allmine',allMine);if(tab==='a')filt='all';render();toast(allMine?'All tab: my circles only':'All tab: everyone')}
  else if(d.theme){theme=d.theme;ls.set('theme',theme);applyTheme();render()}
  else if(d.newslot!=null&&d.newslot!==''){const i=+d.newslot;customs[i]={name:'Custom '+(i+1),c:curColors()};ls.set('customs',customs);theme='c'+(i+1);ls.set('theme',theme);applyTheme();render();toast('Saved as Custom '+(i+1))}
  else if(d.delslot!=null&&d.delslot!==''){const i=+d.delslot;customs[i]=null;ls.set('customs',customs);theme='auto';ls.set('theme',theme);applyTheme();render()}
@@ -766,7 +775,7 @@ document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .t
 let tmr;document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.ccol){const i=+t.dataset.slot;customs[i].c[t.dataset.ccol]=t.value;ls.set('customs',customs);applyTheme();const v=$('cv-'+t.dataset.ccol);if(v)v.textContent=t.value;return}
  if(t.dataset.cname!=null){const i=+t.dataset.cname;customs[i].name=t.value||('Custom '+(i+1));ls.set('customs',customs);return}
- if(t.id==='q'){q=t.value.toLowerCase();clearTimeout(tmr);tmr=setTimeout(render,120)}
+ if(t.id==='q'){q=t.value.toLowerCase();$('qx').hidden=!t.value;clearTimeout(tmr);tmr=setTimeout(render,120)}
  else if(t.dataset.notes||t.dataset.hook||t.dataset.how){const p=byRn(t.dataset.notes||t.dataset.hook||t.dataset.how);if(t.dataset.notes)p.notes=t.value;else if(t.dataset.hook)p.hook=t.value;else p.how=t.value;p._dirty=true;ls.set('cache',P)}});
 document.addEventListener('change',async e=>{const t0=e.target;if(t0.dataset.tk){const tk=(TASKS||[]).find(x=>x.id===t0.dataset.tk);if(!tk)return;const done=t0.checked;const prev=tk.status;tk.status=done?'completed':'needsAction';refreshProfile(prn);
   try{const r=await api(`${TK}/${encodeURIComponent(tk.id)}`,{method:'PATCH',body:JSON.stringify(done?{status:'completed'}:{status:'needsAction',completed:null})});Object.assign(tk,r);toast(done?'Task done ✓':'Task reopened')}catch(x){tk.status=prev;refreshProfile(prn);if(x.message!=='auth')toast('Could not update task')}return}});
@@ -801,6 +810,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='nf')return;e.prev
  if(ph)person.phoneNumbers=[{value:ph}];if(em)person.emailAddresses=[{value:em}];if(cs.length)person.memberships=cs.map(c=>({contactGroupMembership:{contactGroupResourceName:groups[c]}}));
  try{const r=await api(`people:createContact?personFields=${FIELDS}`,{method:'POST',body:JSON.stringify(person)});P.push(norm(r));ls.set('cache',P);close();render();toast('Saved to Google Contacts')}catch(x){if(x.message!=='auth')toast('Could not save: '+x.message.slice(0,50))}});
 $('addBtn').addEventListener('click',addSheet);
+$('qx').addEventListener('click',()=>{const i=$('q');i.value='';q='';$('qx').hidden=true;render();i.focus()});
 sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&hasTok()&&Date.now()-synced>5*60e3)sync()});
