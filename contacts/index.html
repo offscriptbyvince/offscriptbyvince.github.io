@@ -479,13 +479,16 @@ function bdelSheet(){const n=sel.size;if(!n){toast('Select contacts first');retu
  <div class="row"><button class="btn danger" data-bdelyes>Delete ${n}</button><button class="btn ghost" data-close>Cancel</button></div><p id="bprog" class="sync" style="margin-top:10px"></p>`)}
 /* ---- import ---- */
 function unesc(v){return v.replace(/\\n/gi,'\n').replace(/\\([,;\\])/g,'$1')}
-function parseVcf(t){t=t.replace(/\r?\n[ \t]/g,'');return t.split(/BEGIN:VCARD/i).slice(1).map(c=>{const o={phs:[],ems:[]};
+function parseVcf(t){t=t.replace(/\r?\n[ \t]/g,'');return t.split(/BEGIN:VCARD/i).slice(1).map(c=>{const o={phs:[],ems:[],cats:[],adrs:[],urls:[]};
  c.split(/\r?\n/).forEach(l=>{const i=l.indexOf(':');if(i<0)return;const kk=l.slice(0,i).split(';');const key=kk[0].replace(/^item\d+\./i,'').toUpperCase();const pr=kk.slice(1).join(';').toLowerCase();const v=unesc(l.slice(i+1).trim());if(!v)return;
   if(key==='FN')o.full=v;else if(key==='N'){const p=v.split(';');o.fn=p[0];o.gn=p[1]}
   else if(key==='TEL')o.phs.push({value:v,type:/cell|mobile|iphone/.test(pr)?'mobile':/work/.test(pr)?'work':/home/.test(pr)?'home':'other'});
   else if(key==='EMAIL')o.ems.push({value:v,type:/work/.test(pr)?'work':'home'});
   else if(key==='BDAY'){const m=v.match(/(\d{4}|--)-?(\d{2})-?(\d{2})/);if(m)o.bd={y:m[1]==='--'||m[1]==='1604'?null:+m[1],m:+m[2],d:+m[3]}}
-  else if(key==='NOTE')o.note=v;else if(key==='ORG')o.org=v.split(';')[0]});return o})}
+  else if(key==='NOTE')o.note=v;else if(key==='ORG')o.org=v.split(';')[0]
+  else if(key==='CATEGORIES')o.cats.push(...l.slice(i+1).split(/(?<!\\),/).map(x=>unesc(x.trim())).filter(Boolean))
+  else if(key==='URL')o.urls.push({value:v,type:'homePage'})
+  else if(key==='ADR'){const a=l.slice(i+1).split(';').map(x=>unesc(x.trim()));if(a.slice(2).some(Boolean))o.adrs.push({streetAddress:a[2]||'',city:a[3]||'',region:a[4]||'',postalCode:a[5]||'',country:a[6]||'',type:/work/.test(pr)?'work':'home'})}});return o})}
 function parseCsvRows(t){const R=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);R.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);R.push(row)}return R}
 function parseCsv(t){const R=parseCsvRows(t.replace(/^﻿/,''));const H=(R.shift()||[]).map(h=>h.toLowerCase().trim());
  return R.map(r=>{const o={phs:[],ems:[]};H.forEach((h,i)=>{const v=(r[i]||'').trim();if(!v)return;
@@ -495,7 +498,7 @@ function parseCsv(t){const R=parseCsvRows(t.replace(/^﻿/,''));const H=(R.shift
   else if(/e-?mail/.test(h))v.split(':::').forEach(x=>o.ems.push({value:x.trim(),type:/work/.test(h)?'work':'home'}));
   else if(/birth/.test(h)){const m=v.match(/(\d{4})?-?(\d{1,2})[-\/](\d{1,2})/);if(m)o.bd={y:m[1]?+m[1]:null,m:+m[2],d:+m[3]}}
   else if(/^notes?$/.test(h))o.note=v;else if(/company|organization/.test(h)&&!/title/.test(h))o.org=v});return o})}
-function toPerson(o,grn){const p={memberships:[{contactGroupMembership:{contactGroupResourceName:grn}}]};
+function toPerson(o,grn){const gl=Array.isArray(grn)?grn:[grn];const p={memberships:gl.map(g=>({contactGroupMembership:{contactGroupResourceName:g}}))};if(o.adrs&&o.adrs.length)p.addresses=o.adrs;if(o.urls&&o.urls.length)p.urls=o.urls;
  if(o.gn||o.fn)p.names=[{givenName:o.gn||'',familyName:o.fn||''}];else if(o.full)p.names=[{unstructuredName:o.full}];
  if(o.phs.length)p.phoneNumbers=o.phs;if(o.ems.length)p.emailAddresses=o.ems;if(o.note)p.biographies=[{value:o.note,contentType:'TEXT_PLAIN'}];if(o.org)p.organizations=[{name:o.org}];
  if(o.bd&&o.bd.m&&o.bd.d)p.birthdays=[{date:o.bd.y?{year:o.bd.y,month:o.bd.m,day:o.bd.d}:{month:o.bd.m,day:o.bd.d}}];return p}
@@ -508,8 +511,10 @@ async function runImport(){const f=$('ifile').files[0];const prog=$('iprog');if(
  if(!list.length){setProg(`Nothing new to import (${skipped} already here).`);return}
  $('ibtn').disabled=true;
  try{const grn=await ensureGroup(tag);let done=0;
-  for(const c of chunk(list,200)){await api('people:batchCreateContacts',{method:'POST',body:JSON.stringify({contacts:c.map(o=>({contactPerson:toPerson(o,grn)})),readMask:'names'})});done+=c.length;setProg(`Imported ${done} of ${list.length}…`);await sleep(1200)}
-  setProg(`Done: ${done} imported and labeled "${tag}"${skipped?`, ${skipped} skipped as already here`:''}.`);toast('Import complete');busy=false;await sync();
+  const gcache={};const gOf=async n=>gcache[n]||(gcache[n]=await ensureGroup(n));const cats=[...new Set(list.flatMap(o=>o.cats||[]))];for(const n of cats)await gOf(n);
+  const gsFor=o=>{const cs=o.cats||[];const own=cs.filter(n=>n.startsWith('From: '));return [...(own.length?[]:[grn]),...cs.map(n=>gcache[n])]};
+  for(const c of chunk(list,200)){await api('people:batchCreateContacts',{method:'POST',body:JSON.stringify({contacts:c.map(o=>({contactPerson:toPerson(o,gsFor(o))})),readMask:'names'})});done+=c.length;setProg(`Imported ${done} of ${list.length}…`);await sleep(1200)}
+  setProg(`Done: ${done} imported${list.some(o=>(o.cats||[]).length)?' and sorted into their labels and circles':` and labeled "${tag}"`}${skipped?`, ${skipped} skipped as already here`:''}.`);toast('Import complete');busy=false;await sync();
  }catch(x){if(x.message!=='auth')setProg('Import stopped: '+x.message.slice(0,120))}
  $('ibtn')&&($('ibtn').disabled=false)}
 async function tagMain(){if(!hasTok()){signIn();return}const prog=$('iprog');const from=Object.keys(groups).filter(n=>n.startsWith('From: ')).map(n=>groups[n]);
