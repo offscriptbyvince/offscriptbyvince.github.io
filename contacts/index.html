@@ -392,7 +392,7 @@ const V={
   const f=(F.find(x=>x[0]===filt)||F[0]);let list=ps.filter(f[2]);
   if(filt==='dups')list.sort((a,b)=>keysOf(a)[0].localeCompare(keysOf(b)[0]));else list.sort((a,b)=>a.n.localeCompare(b.n,undefined,{sensitivity:'base'}));
   lastList=list.map(p=>p.rn);
-  let h=setupBanner()+`<div class="tools"><div class="scrollx">${F.map(([k,l,fn])=>`<button class="chip" data-filt="${esc(k)}" aria-pressed="${k===filt}">${esc(l)} · ${ps.filter(fn).length}</button>`).join('')}</div><button class="btn ${selMode?'':'ghost '}sm" data-selmode>${selMode?'Done':'Select'}</button></div>`;
+  let h=setupBanner()+`<div class="tools"><div class="scrollx">${F.map(([k,l,fn])=>[k,l,ps.filter(fn).length]).filter(([k,,n])=>n>0||k==='all'||k===filt).map(([k,l,n])=>`<button class="chip" data-filt="${esc(k)}" aria-pressed="${k===filt}">${esc(l)} · ${n}</button>`).join('')}</div><button class="btn ${selMode?'':'ghost '}sm" data-selmode>${selMode?'Done':'Select'}</button></div>`;
   if(allMine&&filt==='all')h+=`<p class="mine">Showing people in your circles · <button data-allmine="0">Show everyone</button></p>`;
   if(fv.length&&!q&&filt==='all'&&!selMode)h+=`<h2>Favorites</h2><div class="favs">${fv.map(p=>`<button class="fav" data-open="${esc(p.rn)}">${av(p)}${esc(first(p))}</button>`).join('')}</div>`;
   if(filt==='dups'&&list.length)h+=`<p class="empty" style="padding-top:6px">Contacts that share a phone number or email, listed side by side. Open each to compare, or select the extras and delete them.</p>`;
