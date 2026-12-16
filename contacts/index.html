@@ -176,7 +176,7 @@ nav.tabs{background:var(--card)}nav.tabs button[aria-current=true]{color:var(--h
 .a1{background:var(--teal)}.a2{background:var(--blue)}.a3{background:var(--claret)}
 /* A–Z index */
 .azi{position:fixed;right:max(2px,calc(50vw - 278px));top:52%;transform:translateY(-50%);z-index:8;display:flex;flex-direction:column;align-items:center;padding:4px 2px;touch-action:none;user-select:none;-webkit-user-select:none}
-.azi[hidden]{display:none}.azi span{font-size:11px;font-weight:700;color:var(--teal);line-height:1.25;width:16px;text-align:center}
+.azb{pointer-events:none}.azi[hidden]{display:none}.azi span{font-size:11px;font-weight:700;color:var(--teal);line-height:1.25;width:16px;text-align:center}
 .azb{position:fixed;right:calc(max(2px,calc(50vw - 278px)) + 40px);width:56px;height:56px;border-radius:50%;background:var(--teal);color:var(--onacc);display:grid;place-items:center;font-size:26px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .15s;z-index:9}
 /* full-screen profile */
 .sheet:has(.box.full){align-items:stretch}
@@ -229,6 +229,7 @@ nav.tabs{background:var(--card)}nav.tabs button[aria-current=true]{color:var(--h
 .toptap{position:fixed;left:0;right:0;top:0;height:max(env(safe-area-inset-top),14px);z-index:40}
 .h2b{display:flex;align-items:center;justify-content:space-between}.h2b button{border:0;background:none;color:var(--teal);font:inherit;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;padding:4px 0}
 .ford{list-style:none;margin:10px 0 0;padding:0}.ford li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);background:var(--card);touch-action:pan-y}.ford li.drag{position:relative;z-index:3;box-shadow:0 6px 18px rgb(0 0 0/.25)}.ford .av{width:34px;height:34px;font-size:13px}.ford .nm{flex:1;font-weight:600}.ford .hd{touch-action:none;cursor:grab;padding:8px 10px;color:var(--mute);font-size:20px;line-height:1}.ford .mv{border:1px solid var(--line);background:none;color:var(--ink);width:34px;height:34px;font-size:15px}
+.sbtn{position:sticky;bottom:calc(-26px - env(safe-area-inset-bottom));z-index:5;background:var(--card);margin:16px -18px calc(-26px - env(safe-area-inset-bottom));padding:10px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.sbtn .btn{flex:1}
 /* settings: manage circles */
 .mcl{margin-top:8px}.mc{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.mc:first-child{border-top:0}
 .mn{flex:1}.mn b{display:block;font-size:15px;font-weight:600;color:var(--ink)}.mn small{font-size:12px;color:var(--mute)}
@@ -530,9 +531,9 @@ function render(){const _sx=document.querySelector('.tools .scrollx');const _x0=
  $('ttl').textContent=TT[tab][0];if(!busy)$('sub').textContent=tab==='a'?(allMine?P.filter(p=>(p.cs||[]).length).length+' in your circles':P.length+' people'):tab==='a'?P.length+' people':TT[tab][1];$('sbox').hidden=tab==='s';$('qx').hidden=!$('q').value;updBulk();azi();$('addBtn').hidden=tab==='s'||selMode}
 
 /* ---------- A–Z index ---------- */
-let scrub=false;function scrubTo(e){const el=document.elementFromPoint(e.clientX,e.clientY);const l=el&&el.dataset&&el.dataset.l;if(!l)return;const b=$('azb');b.textContent=l;b.style.opacity=1;b.style.top=(e.clientY-28)+'px';
- const keys=[...document.querySelectorAll('.letter[id]')].map(x=>x.id.slice(2));const tgt=keys.find(k=>k>=l)||keys[keys.length-1];const el2=tgt&&$('L-'+tgt);if(el2)$('sv').scrollTop=el2.offsetTop-4}
-document.addEventListener('pointerdown',e=>{if(e.target.closest('#azi')){scrub=true;scrubTo(e);e.preventDefault()}});
+let scrub=false;function scrubTo(e){const z=$('azi');const sp=[...z.querySelectorAll('span')];if(!sp.length)return;const r0=sp[0].getBoundingClientRect(),r1=sp[sp.length-1].getBoundingClientRect();const i=Math.max(0,Math.min(sp.length-1,Math.floor((e.clientY-r0.top)/((r1.bottom-r0.top)/sp.length))));const l=sp[i].dataset.l;if(l===scrub.last)return;scrub.last=l;navigator.vibrate?.(3);const b=$('azb');b.textContent=l;b.style.opacity=1;b.style.top=(e.clientY-28)+'px';
+ const keys=[...document.querySelectorAll('.letter[id]')].map(x=>x.id.slice(2));const tgt=keys.find(k=>k>=l)||keys[keys.length-1];const el2=tgt&&$('L-'+tgt);if(!el2)return;const sv=$('sv');const ref=el2.nextElementSibling||el2;const y=sv.scrollTop+ref.getBoundingClientRect().top-sv.getBoundingClientRect().top-(ref===el2?0:el2.offsetHeight);sv.scrollTop=Math.max(0,y-4)}
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#azi')){scrub={last:null};scrubTo(e);e.preventDefault()}});
 document.addEventListener('pointermove',e=>{if(scrub){scrubTo(e);e.preventDefault()}},{passive:false});
 document.addEventListener('pointerup',()=>{if(scrub){scrub=false;$('azb').style.opacity=0}});
 /* ---------- swipe ---------- */
@@ -700,7 +701,7 @@ const famRow=f=>`<div class="er" style="display:flex;gap:6px;margin-bottom:6px;f
 function famSheet(rn){const p=byRn(rn);const fam=(p.fam||[]).length?p.fam:[{n:'',t:'spouse'}];
  open(`<h3 style="margin:0 0 4px;font-size:22px">${esc(first(p))}'s family</h3><p style="margin:0 0 12px;color:var(--mute);font-size:13px">Start typing to pick from your contacts. Linked people get ${esc(first(p))} added to their family too.</p><datalist id="pplist">${P.filter(x=>x.named&&x.rn!==rn).sort((a,b)=>a.n.localeCompare(b.n)).map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist><form id="fmf" data-rn="${esc(rn)}"><div id="fml">${fam.map(f=>famRow({...f,n:f.n})).join('')}</div>
  <button type="button" class="btn ghost sm" data-addfam>+ Add person</button>
- <div class="row" style="margin-top:16px"><button class="btn">Save to Google</button><button type="button" class="btn ghost" data-open="${esc(rn)}">Cancel</button></div></form>`)}
+ <div class="row sbtn"><button class="btn">Save to Google</button><button type="button" class="btn ghost" data-open="${esc(rn)}">Cancel</button></div></form>`)}
 function newCircSheet(rn){open(`<h3 style="margin:0 0 4px;font-size:22px">New circle</h3><form id="ncf" data-rn="${esc(rn)}"><label class="f" for="ncn">Name</label><input class="in" id="ncn" placeholder="e.g. Worship team" required>
  <div class="row" style="margin-top:16px"><button class="btn">Create &amp; add ${esc(first(byRn(rn)))}</button><button type="button" class="btn ghost" data-open="${esc(rn)}">Cancel</button></div></form>`)}
 const cap=t=>String(t||'').replace(/^./,c=>c.toUpperCase());
@@ -733,7 +734,7 @@ function editSheet(rn){const p=byRn(rn);if(!hasTok()){toast('Sign in with Google
  <select class="in" id="aty" style="margin-top:6px">${['home','work','other'].map(t=>`<option value="${t}" ${t===(p.addr?.t||'home')?'selected':''}>${cap(t)}</option>`).join('')}</select>
  <label class="f">Birthday</label><div style="display:flex;gap:8px"><select class="in" id="bm" style="flex:2"><option value="">Month</option>${[...Array(12)].map((_,i)=>`<option value="${i+1}" ${p.bd&&p.bd.m===i+1?'selected':''}>${new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'})}</option>`).join('')}</select><input class="in" id="bdd" type="number" min="1" max="31" placeholder="Day" value="${p.bd?p.bd.d:''}" style="flex:1"><input class="in" id="byr" type="number" placeholder="Year" value="${p.by||''}" style="flex:1.3"></div>
  <label class="f">Anniversary &amp; other dates</label><div id="dtl">${(p.evs&&p.evs.length?p.evs:[{t:'anniversary'}]).map(drow).join('')}</div><button type="button" class="btn ghost sm" data-adddt>+ Add date</button>
- <div class="row" style="margin-top:18px"><button class="btn">Save to Google</button><button type="button" class="btn ghost" data-open="${esc(rn)}">Cancel</button></div>
+ <div class="row sbtn"><button class="btn">Save to Google</button><button type="button" class="btn ghost" data-open="${esc(rn)}">Cancel</button></div>
  <div style="margin-top:28px;padding-top:16px;border-top:1px solid var(--line)"><button type="button" class="btn ghost wide" data-del="${esc(rn)}" style="color:var(--claret);border-color:var(--claret)">Delete contact</button></div></form>`)}
 function delSheet(rn){const p=byRn(rn);
  open(`<h3 style="margin:0 0 8px;font-size:22px">Delete ${esc(p.n)}?</h3><p style="margin:0 0 16px;color:var(--mute)">This removes them from Google Contacts and from your iPhone once it syncs. It can't be undone here. Google keeps deleted contacts for 30 days under Trash at contacts.google.com.</p>
@@ -787,7 +788,7 @@ function addSheet(){if(!hasTok()){toast('Sign in with Google first');return}
  <label class="f" for="nast">Address</label><input class="in" id="nast" placeholder="Street" autocomplete="off"><div style="display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:6px;margin-top:6px"><input class="in" id="naci" placeholder="City"><input class="in" id="narg" placeholder="State"><input class="in" id="napc" placeholder="ZIP" inputmode="numeric"></div>
  <label class="f" for="nnt">Notes</label><textarea id="nnt" placeholder="Anything to remember — shows on your iPhone too" style="min-height:80px"></textarea>
  <label class="f" for="nh">Ask about next time</label><input class="in" id="nh" placeholder="e.g. the new job">
- <div class="row" style="margin-top:16px"><button class="btn">Save to Google</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form>`)}
+ <div class="row sbtn"><button class="btn">Save to Google</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form>`)}
 
 /* ---------- events ---------- */
 document.addEventListener('mousedown',e=>{if(e.target.closest('[data-fmt]'))e.preventDefault()});
