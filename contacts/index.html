@@ -89,7 +89,8 @@ h2{font-size:13px;font-weight:700;margin:0;padding:14px 16px 6px;color:var(--mut
 .psec h4{margin:0 0 10px;font-size:13px;color:var(--mute);font-weight:700;display:flex;justify-content:space-between;align-items:center}
 .psec h4 button{border:0;background:none;color:var(--teal);font-weight:700;font-size:13px;min-height:32px}
 .nextc{border-left:4px solid var(--teal);background:var(--bg);padding:12px}.nextc .big{font-size:18px;font-weight:700;margin:0 0 4px}
-.fam{display:flex;flex-wrap:wrap;gap:8px}.fam span{background:var(--bg);border:1px solid var(--line);padding:4px 10px;font-size:14px}.fam small{color:var(--mute)}
+.fam{display:flex;flex-wrap:wrap;gap:8px}.famc{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);padding:5px 10px;font:inherit;font-size:14px;color:var(--ink)}.fam small{color:var(--mute)}.famc.lk{padding:4px 10px 4px 4px;cursor:pointer}.famc.lk .av{width:26px;height:26px;font-size:11px}.famc.lk i{font-style:normal;color:var(--teal);font-weight:700}.famc.lk span{color:var(--teal);font-weight:600}.famc.lk small{font-weight:400}
+.lkb{font-size:11px;font-weight:700;color:var(--teal);align-self:center;white-space:nowrap}.lkb.no{color:var(--mute);font-weight:500}
 .chip.addc{border-style:dashed;color:var(--mute);border-color:var(--mute)}
 .box.tall{min-height:80dvh}
 .acctools{display:flex;justify-content:flex-end;margin:-4px 0 0}.acctools button{border:0;background:none;color:var(--teal);font-weight:700;font-size:13px;min-height:34px}
@@ -324,7 +325,7 @@ const match=p=>!q||(p.n+' '+p.notes+' '+(p.c||'')+' '+p.ph+' '+p.em).toLowerCase
 const missTxt=p=>{const m=[];if(!(p.urls||[]).length)m.push('website');if(!(p.socs||[]).length)m.push('social');if(!p.bd)m.push('birthday');if(!annOf(p))m.push('anniversary');return m.length>2?m.slice(0,-1).join(', ')+' or '+m.at(-1):m.join(' or ')};
 const dDays=(m,dd)=>{const t=today();let d=new Date(t.getFullYear(),m-1,dd);if(d<t)d.setFullYear(t.getFullYear()+1);return Math.round((d-t)/864e5)};
 const evLabel=t=>t==='anniversary'?'Anniversary':t==='other'?'Other date':t.charAt(0).toUpperCase()+t.slice(1);
-const annOf=p=>(p.evs||[]).find(e=>e.t==='anniversary');
+const annOf=p=>{const own=(p.evs||[]).find(e=>e.t==='anniversary');if(own)return own;for(const f of p.fam||[]){if(!['spouse','partner','domesticpartner'].includes(f.t))continue;const r=famLink(p,f);const a=r&&(r.evs||[]).find(e=>e.t==='anniversary');if(a)return {...a,from:r.rn,fromN:first(r)}}return null};
 const annDays=p=>{const a=annOf(p);return a?dDays(a.m,a.d):null};
 const bdDays=p=>{if(!p.bd)return null;const t=today();let d=new Date(t.getFullYear(),p.bd.m-1,p.bd.d);if(d<t)d.setFullYear(t.getFullYear()+1);return Math.round((d-t)/864e5)};
 
@@ -352,7 +353,7 @@ function norm(x){const meta=(x.clientData||[]).find(c=>c.key==='lcrm');let m={};
  const b=(x.birthdays||[]).find(b=>b.date?.month);const ph=(x.photos||[]).find(p=>!p.default);
  const nm=x.names?.[0]?.displayName||x.emailAddresses?.[0]?.value||x.phoneNumbers?.[0]?.value||'(no name)';
  return {rn:x.resourceName,etag:x.etag,n:nm,named:!!x.names?.[0],ph:x.phoneNumbers?.[0]?.value||'',em:x.emailAddresses?.[0]?.value||'',
-  c,cs,fam:(x.relations||[]).map(r=>({n:r.person,t:r.type||''})),next:m.next||null,how:m.how||'',addr:(()=>{const a=(x.addresses||[])[0];if(!a)return null;const fv=a.formattedValue||[a.streetAddress,a.city,[a.region,a.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ');return fv?{fv,st:a.streetAddress||'',city:a.city||'',rg:a.region||'',pc:a.postalCode||'',t:a.type||'home'}:null})(),fav:mem.includes('contactGroups/starred'),bd:b?{m:b.date.month,d:b.date.day}:null,evs:(x.events||[]).filter(e=>e.date?.month&&e.date?.day).map(e=>({t:(e.type||'other').toLowerCase(),m:e.date.month,d:e.date.day,y:e.date.year||null})),notes:x.biographies?.[0]?.value||'',
+  c,cs,fam:(x.relations||[]).map(r=>({n:r.person,t:(r.type||'').toLowerCase()})),fl:m.fl||{},next:m.next||null,how:m.how||'',addr:(()=>{const a=(x.addresses||[])[0];if(!a)return null;const fv=a.formattedValue||[a.streetAddress,a.city,[a.region,a.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ');return fv?{fv,st:a.streetAddress||'',city:a.city||'',rg:a.region||'',pc:a.postalCode||'',t:a.type||'home'}:null})(),fav:mem.includes('contactGroups/starred'),bd:b?{m:b.date.month,d:b.date.day}:null,evs:(x.events||[]).filter(e=>e.date?.month&&e.date?.day).map(e=>({t:(e.type||'other').toLowerCase(),m:e.date.month,d:e.date.day,y:e.date.year||null})),notes:x.biographies?.[0]?.value||'',
   snooze:m.snooze||null,every:m.every===undefined?0:(+m.every||0),last:m.last||null,hook:m.hook||'',log:m.log||[],photo:ph?.url||'',
   gs:mem,gn:x.names?.[0]?.givenName||'',fn:x.names?.[0]?.familyName||'',by:b?.date?.year||null,
   phs:(x.phoneNumbers||[]).map(v=>({v:v.value,t:v.type||'mobile'})),ems:(x.emailAddresses||[]).map(v=>({v:v.value,t:v.type||'home'})),urls:(x.urls||[]).filter(v=>!SOC[(v.type||'').toLowerCase()]).map(v=>({v:v.value,t:v.type||'homePage'})),socs:(x.urls||[]).filter(v=>SOC[(v.type||'').toLowerCase()]).map(v=>({v:v.value,t:v.type.toLowerCase()}))}}
@@ -366,7 +367,7 @@ async function sync(){if(!cid||!hasTok()||busy)return;busy=true;$('sub').textCon
   await loadNotes();
  }catch(e){if(e.message!=='auth')toast('Sync failed: '+e.message.slice(0,60))}
  busy=false;render()}
-const metaOf=p=>JSON.stringify({every:p.every,last:p.last,hook:p.hook,next:p.next||null,how:p.how||'',snooze:p.snooze||null,log:p.log.slice(0,15)});
+const metaOf=p=>JSON.stringify({every:p.every,last:p.last,hook:p.hook,next:p.next||null,how:p.how||'',snooze:p.snooze||null,log:p.log.slice(0,15),fl:p.fl||{}});
 let hidC=ls.get('hidc',null);const autoHide=n=>/imported on|export|podio|mycontacts|salesforce|starred/i.test(n);
 const isHidC=n=>hidC?hidC.includes(n):autoHide(n);
 function circleNames(all0){const all=Object.keys(groups).filter(n=>!n.startsWith('From: ')&&(all0||!isHidC(n)));return CIRCLES.filter(n=>all.includes(n)).concat(all.filter(n=>!CIRCLES.includes(n)).sort())}
@@ -403,9 +404,9 @@ const V={
   let h=setupBanner();const nx=ps.filter(p=>dueIn(p)!=null&&dueIn(p)<=7).sort((a,b)=>dueIn(a)-dueIn(b));
   if(nx.length)h+=`<h2>Next steps · ${nx.length}</h2>`+nx.map(p=>row(p,`<span class="${dueIn(p)<0?'over':''}">${dueTxt(dueIn(p))}</span> · ${esc(p.next.t)}`)).join('');
   h+=`<h2>Reach out today · ${due.length}</h2>`+(due.length?`<div class="cards">${due.map(p=>`<div class="rc"><div class="hd">${av(p)}<div><b>${esc(p.n)}</b><div class="why">${esc(ago(daysSince(p.last)))} · every ${p.every}d</div></div></div><p>${esc(drafts(p)[0].t)}</p><div class="row"><button class="btn blue sm" data-text="${esc(p.rn)}">Text</button><button class="btn sm" data-call="${esc(p.rn)}">Call</button><button class="btn ghost sm" data-open="${esc(p.rn)}">Open</button></div></div>`).join('')}</div>`:`<p class="empty">${P.some(p=>p.last)?'All caught up. 🙌':'Nobody due yet. Calls and texts you log here start the tracking.'}</p>`);
-  const ans=ps.map(p=>[p,annDays(p)]).filter(([,d])=>d!=null&&d<=30).sort((a,b)=>a[1]-b[1]);
+  let ans=ps.map(p=>[p,annDays(p)]).filter(([,d])=>d!=null&&d<=30).sort((a,b)=>a[1]-b[1]);{const inl=new Set(ans.map(([p])=>p.rn));ans=ans.filter(([p])=>{const a=annOf(p);return !(a.from&&inl.has(a.from))})}
   if(bds.length)h+=`<h2>Birthdays soon</h2>`+bds.map(([p,d])=>row(p,`🎂 ${d===0?'Today':'In '+d+' day'+(d>1?'s':'')+' · '+fmt(new Date(Date.now()+d*864e5))}`)).join('');
-  if(ans.length)h+=`<h2>Anniversaries soon</h2>`+ans.map(([p,d])=>{const a=annOf(p);const yrs=a.y?(new Date(Date.now()+d*864e5).getFullYear()-a.y):0;return row(p,`💍 ${d===0?'Today':'In '+d+' day'+(d>1?'s':'')+' · '+fmt(new Date(Date.now()+d*864e5))}${yrs>0?' · '+yrs+' yrs':''}`)}).join('');
+  if(ans.length)h+=`<h2>Anniversaries soon</h2>`+ans.map(([p,d])=>{const a=annOf(p);const yrs=a.y?(new Date(Date.now()+d*864e5).getFullYear()-a.y):0;const sp=(p.fam||[]).filter(f=>['spouse','partner','domesticpartner'].includes(f.t)).map(f=>famLink(p,f)).find(r=>r&&annOf(r)&&annDays(r)===d);return row(p,`💍 ${sp?'With '+esc(first(sp))+' · ':''}${d===0?'Today':'In '+d+' day'+(d>1?'s':'')+' · '+fmt(new Date(Date.now()+d*864e5))}${yrs>0?' · '+yrs+' yrs':''}`)}).join('');
   if(fav.length)h+=`<h2>Favorites</h2>`+fav.map(p=>row(p,metaLast(p))).join('');
   if(recent.length)h+=`<h2>Recently in touch</h2>`+recent.map(p=>row(p,metaLast(p))).join('');
   return h},
@@ -574,7 +575,10 @@ async function loadEvents(p){if(!hasK())return;const lo=new Date();lo.setDate(lo
  catch(e){EV[p.rn]=[];if(e.message!=='auth')toast('Calendar didn’t load')}}
 const evRow=e=>{const d=new Date(e.allDay?e.s+'T00:00':e.s);const past=d<new Date(today());return `<a class="ev${past?' past':''}" href="${esc(e.link)}" target="_blank" rel="noopener"><div class="date"><span>${d.toLocaleDateString(undefined,{month:'short'})}</span><b>${d.getDate()}</b></div><div><div style="font-weight:600">${esc(e.t)}</div><div style="font-size:13px;color:var(--mute)">${d.toLocaleDateString(undefined,{weekday:'short'})}${e.allDay?' · all day':' · '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}${e.loc?' · '+esc(e.loc):''}</div></div></a>`};
 const mapEmbed=a=>window.__MOCK__?`<div class="map mock"><span>📍 Map preview</span><small>Shows a live map in the real app</small></div>`:`<iframe class="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(a.fv)}&z=15&output=embed" title="Map of ${esc(a.fv)}"></iframe>`;
-const RELS=['spouse','partner','child','mother','father','brother','sister','friend','relative','other'];
+const RELS=['spouse','partner','child','parent','mother','father','sibling','brother','sister','friend','relative','other'];
+const RECIP={spouse:'spouse',partner:'partner',domesticpartner:'domesticPartner',child:'parent',son:'parent',daughter:'parent',parent:'child',mother:'child',father:'child',sibling:'sibling',brother:'sibling',sister:'sibling',friend:'friend',relative:'relative'};
+const byName=n=>{n=String(n||'').trim().toLowerCase();if(!n)return null;const m=P.filter(x=>x.named&&x.n.toLowerCase()===n);return m.length===1?m[0]:null};
+const famLink=(p,f)=>{const rn=(p.fl||{})[f.n];const r=rn&&byRn(rn);return r||byName(f.n)};
 let circOpen=false,ptab='overview',prn='',openS=new Set(['overview']);
 let TASKS=null,MAIL={};
 const TK='https://tasks.googleapis.com/tasks/v1/lists/@default/tasks',GM='https://gmail.googleapis.com/gmail/v1/users/me';
@@ -613,7 +617,7 @@ function secBody(k,p,rn){let body='';const bd=bdDays(p);
   <label class="f" for="hk">Ask about next time</label><input class="in" id="hk" data-hook="${esc(rn)}" value="${esc(p.hook)}" placeholder="e.g. the new job"></div>
   <div class="psec"><h4>Address <button data-edit="${esc(rn)}">${p.addr?'Edit':'+ Add'}</button></h4>${p.addr?`<p style="margin:0 0 10px">${esc(p.addr.fv)} <small style="color:var(--mute)">${esc(cap(p.addr.t))}</small></p>${mapEmbed(p.addr)}<div class="row" style="margin-top:10px"><a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none" href="https://maps.apple.com/?daddr=${encodeURIComponent(p.addr.fv)}" target="_blank" rel="noopener">Directions</a><a class="btn ghost sm" style="display:inline-flex;align-items:center;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.addr.fv)}" target="_blank" rel="noopener">Google Maps</a></div>`:'<p style="margin:0;color:var(--mute);font-size:14px">No address yet. Add one to see it on a map.</p>'}</div>
   ${(EV[rn]||[]).filter(e=>new Date(e.allDay?e.s+'T00:00':e.s)>=new Date(today())).slice(0,1).map(e=>`<div class="psec"><h4>Coming up <button data-ptab="calendar" data-prn2="${esc(rn)}">See all</button></h4>${evRow(e)}</div>`).join('')}
-  <div class="psec"><h4>Family <button data-fam="${esc(rn)}">${(p.fam||[]).length?'Edit':'+ Add'}</button></h4>${(p.fam||[]).length?`<div class="fam">${p.fam.map(f=>`<span>${esc(f.n)} <small>${esc(cap(f.t))}</small></span>`).join('')}</div>`:'<p style="margin:0;color:var(--mute);font-size:14px">Spouse, kids, parents — saved to Google and shown on your iPhone.</p>'}</div>
+  <div class="psec"><h4>Family <button data-fam="${esc(rn)}">${(p.fam||[]).length?'Edit':'+ Add'}</button></h4>${(p.fam||[]).length?`<div class="fam">${p.fam.map(f=>{const r=famLink(p,f);return r?`<button class="famc lk" data-open="${esc(r.rn)}">${av(r)}<span>${esc(f.n)} <small>${esc(cap(f.t))}</small></span><i>›</i></button>`:`<span class="famc">${esc(f.n)} <small>${esc(cap(f.t))}</small></span>`}).join('')}</div>`:'<p style="margin:0;color:var(--mute);font-size:14px">Spouse, kids, parents — saved to Google and shown on your iPhone.</p>'}</div>
 `}
  if(k==='notes'){const ns=notesOf(rn);body=`<div class="psec">${hasD()?`<div class="comp"><div class="tb" role="toolbar" aria-label="Formatting"><button type="button" data-fmt="bold" aria-label="Bold"><b>B</b></button><button type="button" data-fmt="italic" aria-label="Italic"><i>I</i></button><button type="button" data-fmt="insertUnorderedList" aria-label="Bullets">•≡</button><button type="button" data-fmt="todo" aria-label="Checklist item">☐</button></div>
   <div class="ed rich" id="ned" contenteditable="true" data-ph="New note… bold, bullets, checklists"></div>
@@ -658,6 +662,7 @@ function profile(rn,t){const p=byRn(rn);if(!p)return;
   (p.socs||[]).length?`<div class="fr"><span class="fi">${svg('share')}</span><span style="flex:1"><span class="lb">social</span><span class="socs">${p.socs.map(x=>`<a class="soc" href="${esc(socUrl(x.t,x.v))}" target="_blank" rel="noopener"><b>${esc(SOC[x.t][0])}</b><small>${esc(socHandle(x.t,x.v))}</small></a>`).join('')}</span></span></div>`:'',
   p.addr?`<a class="fr" href="https://maps.apple.com/?daddr=${encodeURIComponent(p.addr.fv)}" target="_blank" rel="noopener"><span class="fi">${svg('pin')}</span><span><span class="lb">${esc(p.addr.t)}</span><span class="vl">${esc(p.addr.fv)}</span></span></a>`:'',
   p.bd?`<div class="fr"><span class="fi">${svg('cake')}</span><span><span class="lb">birthday</span><span class="vl" style="color:var(--ink)">${new Date(2000,p.bd.m-1,p.bd.d).toLocaleDateString(undefined,{month:'long',day:'numeric'})}${bdDays(p)<=30?' · in '+bdDays(p)+' days':''}</span></span></div>`:'',
+  (()=>{const a=annOf(p);if(!a||!a.from)return '';const dd=dDays(a.m,a.d);const yrs=a.y?(new Date(Date.now()+dd*864e5).getFullYear()-a.y):0;return `<button class="fr" data-open="${esc(a.from)}"><span class="fi">${svg('ring')}</span><span><span class="lb">anniversary · shared with ${esc(a.fromN)}</span><span class="vl" style="color:var(--ink)">${new Date(2000,a.m-1,a.d).toLocaleDateString(undefined,{month:'long',day:'numeric'})}${a.y?', '+a.y:''}${dd<=30?' · in '+dd+' days':''}${yrs>0&&dd<=30?' · '+yrs+' yrs':''}</span></span></button>`})(),
   ...(p.evs||[]).map(e=>{const dd=dDays(e.m,e.d);const yrs=e.y?(new Date(Date.now()+dd*864e5).getFullYear()-e.y):0;return `<div class="fr"><span class="fi">${svg(e.t==='anniversary'?'ring':'cal2')}</span><span><span class="lb">${esc(evLabel(e.t).toLowerCase())}</span><span class="vl" style="color:var(--ink)">${new Date(2000,e.m-1,e.d).toLocaleDateString(undefined,{month:'long',day:'numeric'})}${e.y?', '+e.y:''}${dd<=30?' · in '+dd+' days':''}${yrs>0&&dd<=30?' · '+yrs+' yrs':''}</span></span></div>`})].filter(Boolean);
  open(`<div class="stick" id="stick"><button class="sback" data-close aria-label="Back">${svg('back')}</button>${av(p)}<b>${esc(p.n)}</b><span class="mini"><button data-call="${esc(rn)}" aria-label="Call" ${ph0?'':'disabled'}>${svg('call')}</button><button data-text="${esc(rn)}" aria-label="Text" ${ph0?'':'disabled'}>${svg('msg')}</button><button ${hasK()?`data-sched="${esc(rn)}"`:`data-ptab="calendar" data-prn2="${esc(rn)}"`} aria-label="Schedule">${svg('cal')}</button></span></div>
  <div class="ptop"><button data-close>${svg('back')} Contacts</button><button data-edit="${esc(rn)}">Edit</button></div>
@@ -680,9 +685,10 @@ function nextSheet(rn){const p=byRn(rn);const d=new Date(today());d.setDate(d.ge
  <label class="f" for="nxd">By when</label><input class="in" id="nxd" type="date" value="${esc(def)}">
  <p style="font-size:13px;color:var(--mute)">Shows on your Focus screen a week before it's due.</p>
  <div class="row"><button class="btn">Save</button>${p.next?`<button type="button" class="btn ghost" data-nextclear="${esc(rn)}">Clear</button>`:''}<button type="button" class="btn ghost" data-open="${esc(rn)}">Cancel</button></div></form>`)}
-const famRow=f=>`<div class="er" style="display:flex;gap:6px;margin-bottom:6px"><input class="in" data-fn value="${esc(f.n)}" placeholder="Name" style="flex:1"><select class="in" data-ft style="width:auto">${RELS.map(t=>`<option value="${t}" ${t===f.t?'selected':''}>${cap(t)}</option>`).join('')}${f.t&&!RELS.includes(f.t)?`<option value="${esc(f.t)}" selected>${esc(cap(f.t))}</option>`:''}</select><button type="button" class="btn ghost sm" data-rmrow aria-label="Remove">✕</button></div>`;
+const lkTxt=n=>{const r=byName(n);return n.trim()?(r?`<span class="lkb">🔗 Linked</span>`:`<span class="lkb no">Not a contact</span>`):''};
+const famRow=f=>`<div class="er" style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap"><input class="in" data-fn value="${esc(f.n)}" placeholder="Pick a contact or type a name" list="pplist" autocomplete="off" style="flex:1 1 100%"><span data-lk style="flex:1;display:flex">${lkTxt(f.n)}</span><select class="in" data-ft style="width:auto">${RELS.map(t=>`<option value="${t}" ${t===f.t?'selected':''}>${cap(t)}</option>`).join('')}${f.t&&!RELS.includes(f.t)?`<option value="${esc(f.t)}" selected>${esc(cap(f.t))}</option>`:''}</select><button type="button" class="btn ghost sm" data-rmrow aria-label="Remove">✕</button></div>`;
 function famSheet(rn){const p=byRn(rn);const fam=(p.fam||[]).length?p.fam:[{n:'',t:'spouse'}];
- open(`<h3 style="margin:0 0 4px;font-size:22px">${esc(first(p))}'s family</h3><form id="fmf" data-rn="${esc(rn)}"><div id="fml">${fam.map(famRow).join('')}</div>
+ open(`<h3 style="margin:0 0 4px;font-size:22px">${esc(first(p))}'s family</h3><p style="margin:0 0 12px;color:var(--mute);font-size:13px">Start typing to pick from your contacts. Linked people get ${esc(first(p))} added to their family too.</p><datalist id="pplist">${P.filter(x=>x.named&&x.rn!==rn).sort((a,b)=>a.n.localeCompare(b.n)).map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist><form id="fmf" data-rn="${esc(rn)}"><div id="fml">${fam.map(f=>famRow({...f,n:f.n})).join('')}</div>
  <button type="button" class="btn ghost sm" data-addfam>+ Add person</button>
  <div class="row" style="margin-top:16px"><button class="btn">Save to Google</button><button type="button" class="btn ghost" data-open="${esc(rn)}">Cancel</button></div></form>`)}
 function newCircSheet(rn){open(`<h3 style="margin:0 0 4px;font-size:22px">New circle</h3><form id="ncf" data-rn="${esc(rn)}"><label class="f" for="ncn">Name</label><input class="in" id="ncn" placeholder="e.g. Worship team" required>
@@ -858,6 +864,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-text]'))e
 function openApp(app,web){let gone=false;const v=()=>{if(document.hidden)gone=true};document.addEventListener('visibilitychange',v);location.href=app;setTimeout(()=>{document.removeEventListener('visibilitychange',v);if(!gone&&!document.hidden&&web)location.href=web},1400)}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-gm],a[data-gmto]');if(!a||!isIOS)return;e.preventDefault();
  if(a.dataset.gm)openApp('googlegmail:///cv='+a.dataset.gm+'/accountId=1&create-new-tab',a.href);else openApp('googlegmail://co?to='+encodeURIComponent(a.dataset.gmto),'mailto:'+a.dataset.gmto)},true);
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('#fml [data-fn]')){const sp=e.target.closest('.er').querySelector('[data-lk]');if(sp)sp.innerHTML=lkTxt(e.target.value)}});
 let tmr;document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.ccol){const i=+t.dataset.slot;customs[i].c[t.dataset.ccol]=t.value;ls.set('customs',customs);applyTheme();const v=$('cv-'+t.dataset.ccol);if(v)v.textContent=t.value;return}
  if(t.dataset.cname!=null){const i=+t.dataset.cname;customs[i].name=t.value||('Custom '+(i+1));ls.set('customs',customs);return}
@@ -880,7 +887,21 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='scf')re
 document.addEventListener('submit',async e=>{const f=e.target;if(!['nxf','fmf','ncf'].includes(f.id))return;e.preventDefault();const p=byRn(f.dataset.rn);const btn=f.querySelector('button.btn:not(.ghost)');btn.disabled=true;
  if(f.id==='nxf'){p.next={t:$('nxt').value.trim(),due:$('nxd').value||ymd(today())};render();if(await saveP(p,'clientData'))toast('Next step saved');profile(p.rn,'overview')}
  if(f.id==='fmf'){const rel=[...f.querySelectorAll('.er')].map(r=>({person:r.querySelector('[data-fn]').value.trim(),type:r.querySelector('[data-ft]').value})).filter(x=>x.person);
-  try{const r=await api(`${p.rn}:updateContact?updatePersonFields=relations&personFields=${FIELDS}`,{method:'PATCH',body:JSON.stringify({etag:p.etag,relations:rel})});Object.assign(p,norm(r));ls.set('cache',P);toast('Family saved');profile(p.rn,'overview')}catch(x){btn.disabled=false;if(x.message!=='auth')toast('Could not save: '+x.message.slice(0,50))}}
+  btn.textContent='Saving…';
+  const oldL={...(p.fl||{})};const oldFam=(p.fam||[]).map(f=>({...f,r:famLink(p,f)}));
+  const fl={};rel.forEach(x=>{const prev=oldFam.find(f=>f.n===x.person&&f.r);const r=prev?prev.r:byName(x.person);if(r&&r.rn!==p.rn)fl[x.person]=r.rn});
+  try{p.fl=fl;const r=await api(`${p.rn}:updateContact?updatePersonFields=relations,clientData&personFields=${FIELDS}`,{method:'PATCH',body:JSON.stringify({etag:p.etag,relations:rel,clientData:[{key:'lcrm',value:metaOf(p)}]})});Object.assign(p,norm(r));ls.set('cache',P);
+   const me=p.n,want=new Map(Object.entries(fl).map(([n,rn])=>[rn,RECIP[(rel.find(x=>x.person===n)||{}).type]||null]));
+   const gone=oldFam.filter(f=>f.r&&!want.has(f.r.rn)).map(f=>f.r.rn);let linked=0,fails=0;
+   for(const [rn2,rt] of want){const o=byRn(rn2);if(!o||!rt)continue;const has=(o.fam||[]).find(f=>(o.fl||{})[f.n]===p.rn||f.n.toLowerCase()===me.toLowerCase());
+    if(has&&has.t===rt&&(o.fl||{})[has.n]===p.rn)continue;
+    const orel=(o.fam||[]).filter(f=>f!==has).map(f=>({person:f.n,type:f.t})).concat([{person:me,type:rt}]);o.fl={...(o.fl||{})};if(has)delete o.fl[has.n];o.fl[me]=p.rn;
+    try{const r2=await api(`${o.rn}:updateContact?updatePersonFields=relations,clientData&personFields=${FIELDS}`,{method:'PATCH',body:JSON.stringify({etag:o.etag,relations:orel,clientData:[{key:'lcrm',value:metaOf(o)}]})});Object.assign(o,norm(r2));linked++}catch(x){fails++}}
+   for(const rn2 of new Set(gone)){const o=byRn(rn2);if(!o)continue;const has=(o.fam||[]).find(f=>(o.fl||{})[f.n]===p.rn);if(!has)continue;
+    const orel=(o.fam||[]).filter(f=>f!==has).map(f=>({person:f.n,type:f.t}));o.fl={...(o.fl||{})};delete o.fl[has.n];
+    try{const r2=await api(`${o.rn}:updateContact?updatePersonFields=relations,clientData&personFields=${FIELDS}`,{method:'PATCH',body:JSON.stringify({etag:o.etag,relations:orel,clientData:[{key:'lcrm',value:metaOf(o)}]})});Object.assign(o,norm(r2))}catch(x){fails++}}
+   ls.set('cache',P);toast(fails?'Family saved · '+fails+' link'+(fails>1?'s':'')+' need a sync':linked?'Family saved · linked both ways':'Family saved');render();profile(p.rn,'overview')}
+  catch(x){p.fl=oldL;btn.disabled=false;btn.textContent='Save to Google';if(x.message!=='auth')toast('Could not save: '+x.message.slice(0,50))}}
  if(f.id==='ncf'){const n=$('ncn').value.trim();if(!n)return;try{const rn=await ensureGroup(n);if(await setGroup(p,rn,true)){p.gs=(p.gs||[]).concat(rn);recalc(p);ls.set('cache',P);toast('Added to '+n)}render();profile(p.rn,'overview')}catch(x){btn.disabled=false;if(x.message!=='auth')toast('Could not create circle')}}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='ef')return;e.preventDefault();const p=byRn(e.target.dataset.rn);
  const rows=k=>[...box.querySelectorAll(`input[data-k=${k}]`)].map(i=>({value:i.value.trim(),type:i.nextElementSibling.value})).filter(x=>x.value);
