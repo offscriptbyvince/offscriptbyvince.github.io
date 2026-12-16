@@ -406,8 +406,8 @@ const prOff=()=>{clearTimeout(prT);if(prEl){prEl.classList.remove('pressing');pr
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-text]')||e.target.closest('.sw');if(!el||e.target.closest('.acts'))return;prOff();prT=setTimeout(()=>{prEl=el;el.classList.add('pressing')},140)},true);
 ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,prOff,true));
 document.addEventListener('pointermove',e=>{if(prEl&&(Math.abs(e.movementX)>3||Math.abs(e.movementY)>3))prOff()},true);
-window.lkPop=()=>{popNext=Date.now();if(prEl){const el=prEl;el.classList.remove('pressing');el.classList.add('popped');setTimeout(()=>el.classList.remove('popped'),520);prEl=null}
- setTimeout(()=>{if(!sheet.classList.contains('open'))return;box.classList.remove('pop3d');void box.offsetWidth;box.classList.add('pop3d');setTimeout(()=>box.classList.remove('pop3d'),700)},0)};
+window.lkPop=()=>{popNext=Date.now();const wasOpen=sheet.classList.contains('open');if(prEl){const el=prEl;el.classList.remove('pressing');el.classList.add('popped');setTimeout(()=>el.classList.remove('popped'),520);prEl=null}
+ setTimeout(()=>{if(!wasOpen||!sheet.classList.contains('open'))return;box.classList.remove('pop3d');void box.offsetWidth;box.classList.add('pop3d');setTimeout(()=>box.classList.remove('pop3d'),700)},0)};
 
 /* list entrance on tab change + collapsing title */
 const list=$('list');let enter=false;
