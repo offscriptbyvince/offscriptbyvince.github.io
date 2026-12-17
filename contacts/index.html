@@ -354,6 +354,13 @@ html .sw .bg{background:linear-gradient(180deg,#4cd964,#30c552)}html .sw .bg.tex
 @keyframes lkPopSoft{from{transform:translateY(26px);opacity:.35}to{transform:none;opacity:1}}html[data-motion] .sheet.open .box.pop3d{animation:lkPopSoft .34s cubic-bezier(.25,.8,.25,1) both}
 html.sheet-on body{background:#000}
 
+
+/* A–Z strip gets its own lane; letter headers are solid so they never stack into each other */
+body.azon #list{padding-right:22px}
+html[data-look=b] .letter{background:light-dark(rgb(244 244 248/.97),rgb(22 22 26/.97));padding-left:20px;box-shadow:0 1px 0 light-dark(rgb(0 0 0/.05),rgb(255 255 255/.06))}
+.letter{z-index:3}
+.fav.lift{transform:scale(1.12);transition:transform .15s;position:relative;z-index:5;filter:drop-shadow(0 8px 14px rgb(0 0 0/.25))}.favs.ordering .fav:not(.lift){animation:jig .28s ease-in-out infinite alternate}@keyframes jig{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.favhint{font-size:12px;color:var(--mute);padding:0 16px 8px;margin-top:-6px}
 </style>
 </head>
 <body>
@@ -583,7 +590,7 @@ const V={
   let ans=ps.map(p=>[p,annDays(p)]).filter(([,d])=>d!=null&&d<=30).sort((a,b)=>a[1]-b[1]);{const inl=new Set(ans.map(([p])=>p.rn));ans=ans.filter(([p])=>{const a=annOf(p);return !(a.from&&inl.has(a.from))})}
   if(bds.length)h+=`<h2>Birthdays soon</h2>`+bds.map(([p,d])=>row(p,`🎂 ${d===0?'Today':'In '+d+' day'+(d>1?'s':'')+' · '+fmt(new Date(Date.now()+d*864e5))}`)).join('');
   if(ans.length)h+=`<h2>Anniversaries soon</h2>`+ans.map(([p,d])=>{const a=annOf(p);const yrs=a.y?(new Date(Date.now()+d*864e5).getFullYear()-a.y):0;const sp=(p.fam||[]).filter(f=>['spouse','partner','domesticpartner'].includes(f.t)).map(f=>famLink(p,f)).find(r=>r&&annOf(r)&&annDays(r)===d);return row(p,`💍 ${sp?'With '+esc(first(sp))+' · ':''}${d===0?'Today':'In '+d+' day'+(d>1?'s':'')+' · '+fmt(new Date(Date.now()+d*864e5))}${yrs>0?' · '+yrs+' yrs':''}`)}).join('');
-  if(fav.length)h+=`<h2 class="h2b">Favorites${fav.length>1?'<button data-favord>Reorder</button>':''}</h2>`+fav.map(p=>row(p,metaLast(p))).join('');
+  if(fav.length)h+=`<h2 class="h2b">Favorites</h2>`+fav.map(p=>row(p,metaLast(p))).join('');
   if(recent.length)h+=`<h2>Recently in touch</h2>`+recent.map(p=>row(p,metaLast(p))).join('');
   return h},
  a(){const ps=P.filter(match);const fv=favSort(ps.filter(p=>p.fav));const dk=dupKeys();
@@ -593,9 +600,9 @@ const V={
   const f=(F.find(x=>x[0]===filt)||F[0]);let list=ps.filter(f[2]);
   if(filt==='dups')list.sort((a,b)=>keysOf(a)[0].localeCompare(keysOf(b)[0]));else list.sort((a,b)=>a.n.localeCompare(b.n,undefined,{sensitivity:'base'}));
   lastList=list.map(p=>p.rn);
-  let h=setupBanner()+`<div class="tools"><div class="scrollx">${F.map(([k,l,fn])=>[k,l,ps.filter(fn).length]).filter(([k,,n])=>n>0||k==='all'||k===filt).map(([k,l,n])=>`<button class="chip" data-filt="${esc(k)}" aria-pressed="${k===filt}">${esc(l)} · ${n}</button>`).join('')}</div><button class="btn ${selMode?'':'ghost '}sm" data-selmode>${selMode?'Done':'Select'}</button></div>`;
+  let h=setupBanner()+`<div class="tools"><div class="scrollx">${F.map(([k,l,fn])=>[k,l,ps.filter(fn).length]).filter(([k,,n])=>k!=='all'&&(n>0||k===filt)).map(([k,l,n])=>`<button class="chip" data-filt="${esc(k)}" aria-pressed="${k===filt}">${esc(l)} · ${n}</button>`).join('')}</div>${selMode?'<button class="btn sm" data-selmode>Done</button>':''}</div>`;
   if(!selMode)h+=`<div class="showseg">${seg('allmine',[['0','Show everyone · '+ps.length],['1','Show circles · '+ps.filter(mine).length]],allMine?'1':'0')}</div>`;
-  if(fv.length&&!q&&filt==='all'&&!selMode)h+=`<h2 class="h2b">Favorites${fv.length>1?'<button data-favord>Reorder</button>':''}</h2><div class="favs">${fv.map(p=>`<button class="fav" data-open="${esc(p.rn)}">${av(p)}${esc(first(p))}</button>`).join('')}</div>`;
+  if(fv.length&&!q&&filt==='all'&&!selMode)h+=`<h2 class="h2b">Favorites</h2><div class="favs">${fv.map(p=>`<button class="fav" data-open="${esc(p.rn)}">${av(p)}${esc(first(p))}</button>`).join('')}</div>`;
   if(filt==='dups'&&list.length)h+=`<p class="empty" style="padding-top:6px">Contacts that share a phone number or email, listed side by side. Open each to compare, or select the extras and delete them.</p>`;
   let cur='';list.forEach(p=>{const meta=esc([p.c,p.ph||p.em].filter(Boolean).join(' · '));
    if(filt!=='dups'){const l=(p.n[0]||'#').toUpperCase().replace(/[^A-Z]/,'#');if(l!==cur){cur=l;h+=`<div class="letter" id="L-${l}">${l}</div>`}}
@@ -710,7 +717,7 @@ async function tagMain(){if(!hasTok()){signIn();return}const prog=$('iprog');con
  const rns=P.filter(p=>!(p.gs||[]).some(g=>from.includes(g))).map(p=>p.rn);if(!rns.length){setProg('Everyone already has a "From:" label.');return}
  try{const g=await ensureGroup('From: Gmail');setProg(`Labeling ${rns.length}…`);await bulkMember(g,rns,true);setProg(`Labeled ${rns.length} contacts "From: Gmail".`);render()}catch(x){if(x.message!=='auth')setProg('Stopped: '+x.message.slice(0,120))}}
 const TT={c:['Focus','Who to reach today'],a:['All contacts',''],b:['Circles',"Who's warm, cooling or overdue"],s:['Settings','']};
-function azi(){const z=$('azi');if(!z)return;const on=tab==='a'&&!selMode&&filt!=='dups'&&P.length>20;z.hidden=!on;if(on&&!z.innerHTML)z.innerHTML='ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(c=>`<span data-l="${c}">${c}</span>`).join('')}
+function azi(){const z=$('azi');if(!z)return;const on=tab==='a'&&!selMode&&filt!=='dups'&&P.length>20;z.hidden=!on;document.body.classList.toggle('azon',on);if(on&&!z.innerHTML)z.innerHTML='ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(c=>`<span data-l="${c}">${c}</span>`).join('')}
 const TABORDER=['c','a','b','s'];
 function goTab(t,dir){if(t===tab&&!dir){$('sv').scrollTop=0;return}if(t!=='a'){selMode=false;sel.clear()}const L=$('list');const from=TABORDER.indexOf(tab),to=TABORDER.indexOf(t);const sgn=dir||(to>from?1:-1);
  tab=t;ls.set('tab',tab);close();hf='';render();$('sv').scrollTop=0;L.classList.remove('pg-anim');L.style.transform=`translateX(${sgn*22}%)`;L.style.opacity='.3';void L.offsetWidth;L.classList.add('pg-anim');L.style.transform='';L.style.opacity='';setTimeout(()=>L.classList.remove('pg-anim'),340);window.lkPlacePill&&lkPlacePill()}
@@ -738,6 +745,26 @@ function render(){const _sx=document.querySelector('.tools .scrollx');const _x0=
  $('ttl').textContent=TT[tab][0];if(!busy)$('sub').textContent=tab==='a'?(allMine?P.filter(p=>(p.cs||[]).length).length+' in your circles':P.length+' people'):tab==='a'?P.length+' people':TT[tab][1];$('sbox').hidden=tab==='s';$('qx').hidden=!$('q').value;updBulk();azi();$('addBtn').hidden=tab==='s'||selMode}
 
 /* ---------- A–Z index ---------- */
+/* favorites: hold one, then drag left or right to reorder */
+let favJust=false;(function(){let lp=null,dg=null;const stop=()=>{clearTimeout(lp);lp=null};
+ document.addEventListener('pointerdown',e=>{const f=e.target.closest('.favs .fav');if(!f)return;const strip=f.parentElement;stop();const x0=e.clientX,y0=e.clientY;
+  lp=setTimeout(()=>{lp=null;navigator.vibrate?.(10);favJust=true;dg={f,strip,x:x0,sx:strip.scrollLeft};f.classList.add('lift');strip.classList.add('ordering')},420);
+  const mv=ev=>{if(lp&&(Math.abs(ev.clientX-x0)>8||Math.abs(ev.clientY-y0)>8))stop();if(!dg)return;
+   const W=dg.f.offsetWidth+14;let dx=ev.clientX-dg.x;dg.f.style.transform=`translateX(${dx}px) scale(1.12)`;
+   if(dx>W*.55&&dg.f.nextElementSibling){dg.strip.insertBefore(dg.f.nextElementSibling,dg.f);dg.x+=W;dx-=W}
+   else if(dx<-W*.55&&dg.f.previousElementSibling){dg.strip.insertBefore(dg.f,dg.f.previousElementSibling);dg.x-=W;dx+=W}
+   dg.f.style.transform=`translateX(${dx}px) scale(1.12)`;
+   const r=dg.strip.getBoundingClientRect();if(ev.clientX>r.right-30)dg.strip.scrollLeft+=8;else if(ev.clientX<r.left+30)dg.strip.scrollLeft-=8};
+  const up=()=>{stop();document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+   if(!dg)return;const {f,strip}=dg;dg=null;f.classList.remove('lift');f.style.transform='';strip.classList.remove('ordering');
+   const order=[...strip.querySelectorAll('.fav')].map(x=>x.dataset.open);const rest=FORD.filter(rn=>!order.includes(rn));
+   const changed=JSON.stringify(order)!==JSON.stringify(favSort(P.filter(p=>p.fav)).map(p=>p.rn));FORD=order.concat(rest);ls.set('ford',FORD);
+   if(changed){saveNotes();toast('Favorites order saved');setTimeout(render,250)}setTimeout(()=>{favJust=false},400)};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)},true);
+ document.addEventListener('touchmove',e=>{if(dg)e.preventDefault()},{passive:false});
+ document.addEventListener('contextmenu',e=>{if(e.target.closest('.favs .fav'))e.preventDefault()});
+})();
+
 let scrub=false;function scrubTo(e){const z=$('azi');const sp=[...z.querySelectorAll('span')];if(!sp.length)return;const r0=sp[0].getBoundingClientRect(),r1=sp[sp.length-1].getBoundingClientRect();const i=Math.max(0,Math.min(sp.length-1,Math.floor((e.clientY-r0.top)/((r1.bottom-r0.top)/sp.length))));const l=sp[i].dataset.l;if(l===scrub.last)return;scrub.last=l;navigator.vibrate?.(3);const b=$('azb');b.textContent=l;b.style.opacity=1;b.style.top=(e.clientY-28)+'px';
  const keys=[...document.querySelectorAll('.letter[id]')].map(x=>x.id.slice(2));const tgt=keys.find(k=>k>=l)||keys[keys.length-1];const el2=tgt&&$('L-'+tgt);if(!el2)return;const sv=$('sv');const ref=el2.nextElementSibling||el2;const y=sv.scrollTop+ref.getBoundingClientRect().top-sv.getBoundingClientRect().top-(ref===el2?0:el2.offsetHeight);sv.scrollTop=Math.max(0,y-4)}
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#azi')){scrub={last:null};scrubTo(e);e.preventDefault()}});
@@ -1057,7 +1084,9 @@ function actSheet(rn){const p=byRn(rn);if(!p)return;if(selMode)return;
  ${p.ph?it(`data-actc="${esc(rn)}"`,'📞','Call')+it(`data-actt="${esc(rn)}"`,'💬','Text')+it(`data-actx="${esc(rn)}"`,'✍️','Text with a template'):''}
  ${p.em?`<a href="mailto:${esc(p.em)}" data-gmto="${esc(p.em)}"><span style="width:22px;text-align:center">✉️</span>Email</a>`:''}
  ${it(`data-actf="${esc(rn)}"`,p.fav?'★':'☆',p.fav?'Remove from Favorites':'Add to Favorites')}
+ ${p.fav&&P.filter(x=>x.fav).length>1?it('data-favord','↕️','Reorder favorites'):''}
  ${it(`data-swc="${esc(rn)}"`,'📁','Circles')}
+ ${it(`data-actsel="${esc(rn)}"`,'☑️','Select')}
  ${it(`data-swz="${esc(rn)}"`,'🔕','Snooze check-ins 30 days')}
  ${it(`data-acte="${esc(rn)}"`,'✏️','Edit')}
  ${it(`data-share="${esc(rn)}"`,'📤','Share contact')}
@@ -1086,8 +1115,9 @@ document.addEventListener('mousedown',e=>{if(e.target.closest('[data-fmt]'))e.pr
 document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .todo');if(td){const card=td.closest('.ncard');const L=NOTES[prn]||[];const n=L.find(x=>x.id===card.dataset.nid);td.classList.toggle('done');td.querySelector('i').textContent=td.classList.contains('done')?'✓':'';if(n){n.h=clean(card.querySelector('.rich').innerHTML);saveNotes()}return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.sel){const r=d.sel;if(sel.has(r))sel.delete(r);else sel.add(r);const on=sel.has(r);b.setAttribute('aria-pressed',on);b.querySelector('.ck').textContent=on?'✓':'';updBulk();return}
+ if(d.actsel){close();selMode=true;sel.clear();sel.add(d.actsel);render();updBulk();return}
  if('selmode' in d){selMode=!selMode;if(!selMode)sel.clear();render();updBulk();return}
- if(d.filt){const sx=document.querySelector('.tools .scrollx');const x0=sx?sx.scrollLeft:0;filt=d.filt;render();$('sv').scrollTop=0;keepChip(x0);return}
+ if(d.filt){const sx=document.querySelector('.tools .scrollx');const x0=sx?sx.scrollLeft:0;filt=filt===d.filt?'all':d.filt;render();$('sv').scrollTop=0;keepChip(x0);return}
  if('selall' in d){const all=lastList.every(r=>sel.has(r));lastList.forEach(r=>all?sel.delete(r):sel.add(r));render();updBulk();return}
  if('blabel' in d){labelSheet();return}
  if('bdel' in d){bdelSheet();return}
@@ -1121,7 +1151,7 @@ document.addEventListener('click',async e=>{const td=e.target.closest('.ncard .t
  if(d.swz){closeFg();const p=byRn(d.swz);const t=new Date(today());t.setDate(t.getDate()+30);p.snooze=ymd(t);render();if(await saveP(p,'clientData'))toast('Check-ins snoozed 30 days');return}
  if(d.swd){closeFg();delSheet(d.swd);return}
  if(d.tab){goTab(d.tab);}
- else if(d.open){profile(d.open)}
+ else if(d.open){if(favJust){favJust=false;return}profile(d.open)}
  else if(d.call){close();doCall(d.call)}
  else if(d.text){if(lpFired){lpFired=false;return}doText(d.text)}
  else if(d.logn){logSheet(d.logn,'Call')}
