@@ -629,7 +629,10 @@ const allOn=()=>hasD()&&hasK()&&hasT()&&hasG();
 async function api(path,opt={}){if(!hasTok()){signIn();throw new Error('auth')}
  const r=await fetch(path.startsWith('http')?path:API+path,{...opt,headers:{Authorization:'Bearer '+tok.t,'Content-Type':opt.ct||'application/json'}});
  if(r.status===401){tok=null;ls.set('tok',null);signIn();throw new Error('auth')}
- if(!r.ok){const t=await r.text();throw new Error(t.slice(0,200))}
+ if(!r.ok){const t=await r.text();let m=t;try{m=JSON.parse(t).error.message||t}catch(e){}
+  /* contact changed elsewhere (iPhone, iCloud, another save): get its latest version and try once more */
+  if(r.status===400&&/etag/i.test(m)&&!opt._retry&&opt.body&&path.includes(':updateContact')){try{const rn=path.split(':updateContact')[0];const cur=await api(`${rn}?personFields=metadata`);const b=JSON.parse(opt.body);b.etag=cur.etag;const loc=P.find(x=>x.rn===rn);if(loc)loc.etag=cur.etag;return await api(path,{...opt,body:JSON.stringify(b),_retry:1})}catch(e2){if(e2.message==='auth')throw e2}}
+  throw new Error(String(m).slice(0,200))}
  if(r.status===204)return {};const tx=await r.text();try{return tx?JSON.parse(tx):{}}catch(e){return {}}}
 
 /* ---------- data ---------- */
