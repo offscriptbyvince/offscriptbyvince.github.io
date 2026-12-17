@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Address map · 3 options</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#0b0b10,#f5f5f7);--mute:light-dark(#5d5d66,#a1a1aa);--card:light-dark(rgb(255 255 255/.86),rgb(40 40 46/.86));--rim:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.16));--acc:light-dark(#0071e3,#2997ff)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;color:var(--ink);
+ background:radial-gradient(120% 60% at 0% 0%,light-dark(#dfe6ff,#111a33),transparent 60%),radial-gradient(100% 60% at 100% 30%,light-dark(#ffe1ec,#2a1020),transparent 60%),light-dark(#eef0f6,#07070b);min-height:100vh;padding:max(14px,env(safe-area-inset-top)) 0 40px}
+.wrap{max-width:440px;margin:0 auto;padding:0 14px}
+.note{font-size:13px;color:var(--mute);text-align:center;margin:0 0 6px}
+.tabs{display:flex;gap:6px;justify-content:center;margin:8px 0 14px;position:sticky;top:8px;z-index:10}
+.tabs button{border:1px solid var(--rim);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.head{text-align:center;margin:6px 0 16px}
+.av{width:84px;height:84px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:30px;font-weight:600;color:#fff;background:#6a3fb0}
+.head h1{margin:0;font-size:26px;letter-spacing:-.02em}.head p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--rim);border-radius:22px;box-shadow:0 4px 16px rgb(0 0 0/.05);margin:0 0 10px;overflow:hidden}
+.row{padding:14px 16px}
+.lb{font-size:13px;color:var(--mute);display:block;margin-bottom:2px}
+.addr{font-size:17px;line-height:1.3;color:var(--ink);text-decoration:none;display:block}
+.map{position:relative;overflow:hidden;background:light-dark(#e8eaee,#22252b);display:block}
+.map iframe{position:absolute;inset:-60px -60px -60px -60px;width:calc(100% + 120px);height:calc(100% + 120px);border:0;pointer-events:none;filter:light-dark(none,invert(.9) hue-rotate(180deg) saturate(.6))}
+.map .pin{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-26px 0 0 -13px;pointer-events:none}
+.dir{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--acc);color:#fff;flex:none;text-decoration:none;box-shadow:0 4px 12px rgb(0 113 227/.35)}
+.dir svg{width:20px;height:20px}
+.dir.glass{background:light-dark(rgb(255 255 255/.92),rgb(30 30 36/.9));color:var(--acc);box-shadow:0 4px 14px rgb(0 0 0/.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* A: side map */
+.A{display:flex;gap:14px;align-items:stretch;padding:14px 14px 14px 16px}
+.A .t{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.A .map{width:112px;height:112px;border-radius:14px;flex:none}
+.A .acts{display:flex;gap:8px}
+.chipbtn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;text-decoration:none;color:var(--acc);background:light-dark(rgb(0 113 227/.1),rgb(41 151 255/.16))}
+.chipbtn svg{width:16px;height:16px}
+/* B: map on top */
+.B .map{height:150px}
+.B .dir{position:absolute;right:12px;bottom:12px;z-index:2}
+/* C: map behind */
+.C{position:relative;min-height:118px}
+.C .map{position:absolute;inset:0}
+.C .map::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,light-dark(rgb(255 255 255/.97),rgb(28 28 32/.97)) 0%,light-dark(rgb(255 255 255/.9),rgb(28 28 32/.9)) 45%,light-dark(rgb(255 255 255/0),rgb(28 28 32/0)) 80%)}
+.C .map iframe{left:calc(32% - 60px);right:auto}
+.C .in{position:relative;z-index:2;padding:16px;display:flex;align-items:flex-end;gap:12px;min-height:118px;pointer-events:none}
+.C .in>*{pointer-events:auto}
+.C .t{flex:1;max-width:62%}
+.other{padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.other b{font-weight:500}.other span{color:var(--mute);font-size:14px}
+.cap{font-size:13px;color:var(--mute);margin:-2px 6px 18px;line-height:1.4}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <p class="note">Mock · sample address · tap the map or the arrow</p>
+ <div class="tabs" role="group" aria-label="Options"><button data-o="A" aria-pressed="true">A · Side</button><button data-o="B" aria-pressed="false">B · Top</button><button data-o="C" aria-pressed="false">C · Behind</button></div>
+ <div class="head"><div class="av">QA</div><h1>Quincy Avery</h1><p>Church</p></div>
+ <div class="card other"><b>mobile</b><span>(555) 010-4410</span></div>
+
+ <section data-v="A">
+  <div class="card A">
+   <div class="t"><div><span class="lb">home</span><a class="addr" data-open>1500 Market St<br>Philadelphia, PA 19102</a></div>
+    <div class="acts"><a class="chipbtn" data-dir><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 21.2 12 12 21.2 2.8 12z"/><path d="M9 14v-2.5a1.5 1.5 0 0 1 1.5-1.5H15"/><path d="m13 8 2 2-2 2"/></svg> Directions</a></div></div>
+   <a class="map" data-open aria-label="Open in Google Maps"><iframe loading="lazy" title="Map" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe></a>
+  </div>
+  <p class="cap">Closest to iPhone Contacts. The square map sits on the right, and Directions is a small pill under the address.</p>
+ </section>
+
+ <section data-v="B" hidden>
+  <div class="card B">
+   <a class="map" data-open aria-label="Open in Google Maps"><iframe loading="lazy" title="Map" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe></a>
+   <a class="dir glass" data-dir aria-label="Directions" style="position:relative;float:right;margin:-52px 12px 0 0;z-index:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 21.2 12 12 21.2 2.8 12z"/><path d="M9 14v-2.5a1.5 1.5 0 0 1 1.5-1.5H15"/><path d="m13 8 2 2-2 2"/></svg></a>
+   <div class="row"><span class="lb">home</span><a class="addr" data-open>1500 Market St, Philadelphia, PA 19102</a></div>
+  </div>
+  <p class="cap">The map fills the top of the card edge to edge. The round arrow on the map opens directions. This one makes the most of the screen edges.</p>
+ </section>
+
+ <section data-v="C" hidden>
+  <div class="card C">
+   <a class="map" data-open aria-label="Open in Google Maps"><iframe loading="lazy" title="Map" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe></a>
+   <div class="in"><div class="t"><span class="lb">home</span><a class="addr" data-open>1500 Market St<br>Philadelphia, PA 19102</a></div><a class="dir" data-dir aria-label="Directions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 21.2 12 12 21.2 2.8 12z"/><path d="M9 14v-2.5a1.5 1.5 0 0 1 1.5-1.5H15"/><path d="m13 8 2 2-2 2"/></svg></a></div>
+  </div>
+  <p class="cap">The map sits behind the address and fades in from the right. Quietest look, no extra height, one blue arrow for directions.</p>
+ </section>
+
+ <div class="card other"><b>email</b><span>quincy@example.com</span></div>
+</div>
+<script>
+const Q="1500 Market St, Philadelphia, PA 19102";
+const place="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(Q);
+const dirs="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(Q);
+document.querySelectorAll('[data-open]').forEach(a=>{a.href=place;a.target="_blank";a.rel="noopener"});
+document.querySelectorAll('[data-dir]').forEach(a=>{a.href=dirs;a.target="_blank";a.rel="noopener"});
+document.querySelectorAll('.map').forEach(m=>{const f=m.querySelector('iframe');if(f)f.src="https://maps.google.com/maps?q="+encodeURIComponent(Q)+"&z=15&output=embed&iwloc=near"});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('section[data-v]').forEach(s=>s.hidden=s.dataset.v!==b.dataset.o)});
+</script>
+</body>
+</html>
